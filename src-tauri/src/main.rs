@@ -1,3 +1,8 @@
+use std::ptr::NonNull;
+
+use block2::RcBlock;
+use objc2_app_kit::{NSWorkspace, NSWorkspaceSessionDidBecomeActiveNotification};
+use objc2_foundation::NSNotification;
 use tauri::{
     image::Image,
     menu::{Menu, MenuItem},
@@ -13,6 +18,26 @@ fn toggle_card(app: &AppHandle) {
             let _ = window.show();
             let _ = window.set_focus();
         }
+    }
+}
+
+/// 解锁后显示卡片；卡片已经显示时不重新显示。
+fn show_card_on_unlock(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("card") {
+        if !window.is_visible().unwrap_or(false) {
+            let _ = window.show();
+        }
+    }
+}
+
+fn observe_unlock(app: AppHandle) {
+    let center = NSWorkspace::sharedWorkspace().notificationCenter();
+    let block = RcBlock::new(move |_notification: NonNull<NSNotification>| {
+        show_card_on_unlock(&app);
+    });
+    let name = unsafe { NSWorkspaceSessionDidBecomeActiveNotification };
+    unsafe {
+        center.addObserverForName_object_queue_usingBlock(Some(name), None, None, &block);
     }
 }
 
@@ -44,6 +69,8 @@ fn main() {
                     }
                 })
                 .build(app)?;
+
+            observe_unlock(app.handle().clone());
 
             Ok(())
         })
