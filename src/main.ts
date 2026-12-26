@@ -1,3 +1,4 @@
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { nextPoemIndex, poems } from "./poems";
 import "./styles.css";
 
@@ -46,5 +47,15 @@ function nextPoem() {
 }
 
 nextButton.addEventListener("click", nextPoem);
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowRight") {
+    event.preventDefault();
+    nextPoem();
+  } else if (event.key === "Escape") {
+    event.preventDefault();
+    getCurrentWindow().hide();
+  }
+});
 
 showPoem(current);
