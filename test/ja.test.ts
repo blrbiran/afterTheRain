@@ -88,3 +88,47 @@ test("日文诗无题诗 title 留空", () => {
     assert.equal(poem.title, "", poem.id);
   }
 });
+
+test("日文诗 background 数量与内容合格", () => {
+  const withBackground = jaPoems.filter((poem) => poem.background);
+  assert.ok(withBackground.length >= 25, `only ${withBackground.length} with background`);
+  for (const poem of jaPoems) {
+    if (poem.background === undefined) {
+      continue;
+    }
+    assert.ok(poem.background.trim().length > 0, poem.id);
+    assert.ok(
+      !/维基百科|维基文库|Wikipedia|该页注明|将其列为|该列|代表作之一|的代表作/i.test(
+        poem.background,
+      ),
+      `${poem.id} background contains forbidden filler`,
+    );
+    const sentences = poem.background.match(/[。！？]/g) ?? [];
+    assert.ok(
+      sentences.length >= 1 && sentences.length <= 3,
+      `${poem.id} background has ${sentences.length} sentences`,
+    );
+  }
+});
+
+test("日文诗 refs 为可读 http(s) 页面，不含 JSON/raw/api 数据文件", () => {
+  for (const poem of jaPoems) {
+    assert.ok(poem.refs.length >= 1, `${poem.id} refs`);
+    for (const ref of poem.refs) {
+      assert.match(ref, /^https?:\/\//, `${poem.id} ref ${ref}`);
+      assert.ok(
+        !/(\/raw(\/|\?|$)|raw\.githubusercontent|\/api(\/|\?|$)|\.json($|\?)|github\.com)/i.test(
+          ref,
+        ),
+        `${poem.id} ref is a raw/data URL: ${ref}`,
+      );
+    }
+  }
+});
+
+test("日文诗行数不超过 5 行", () => {
+  for (const poem of jaPoems) {
+    const count = poem.lines.filter((line) => line !== "").length;
+    assert.ok(count >= 1 && count <= 5, `${poem.id} has ${count} lines`);
+  }
+});
