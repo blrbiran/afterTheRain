@@ -1,5 +1,12 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { nextPoemIndex, poems } from "./poems";
+import {
+  currentPoem,
+  goBack,
+  goForward,
+  startHistory,
+  type PoemHistory,
+} from "./history.ts";
+import { poems } from "./poems.ts";
 import "./styles.css";
 
 const card = document.querySelector<HTMLElement>("#card")!;
@@ -14,7 +21,7 @@ nextButton.textContent = "换一张";
 
 card.append(poemEl, nextButton);
 
-let current = 0;
+let history: PoemHistory = startHistory(0);
 
 function showPoem(index: number) {
   const poem = poems[index];
@@ -42,8 +49,17 @@ function showPoem(index: number) {
 }
 
 function nextPoem() {
-  current = nextPoemIndex(current);
-  showPoem(current);
+  history = goForward(history);
+  showPoem(currentPoem(history));
+}
+
+function previousPoem() {
+  const back = goBack(history);
+  if (back === history) {
+    return;
+  }
+  history = back;
+  showPoem(currentPoem(history));
 }
 
 nextButton.addEventListener("click", nextPoem);
@@ -52,10 +68,13 @@ window.addEventListener("keydown", (event) => {
   if (event.key === "ArrowRight") {
     event.preventDefault();
     nextPoem();
+  } else if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    previousPoem();
   } else if (event.key === "Escape") {
     event.preventDefault();
     getCurrentWindow().hide();
   }
 });
 
-showPoem(current);
+showPoem(currentPoem(history));
