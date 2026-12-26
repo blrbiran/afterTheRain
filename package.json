@@ -7,11 +7,15 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "test": "node --test test/*.test.ts",
     "tauri": "tauri"
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.13.1",
     "typescript": "5.9.3",
     "vite": "7.2.4"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0"
   }
 }

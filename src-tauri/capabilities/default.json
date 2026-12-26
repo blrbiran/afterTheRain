@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "诗卡窗口权限",
+  "windows": ["card"],
+  "permissions": ["core:window:allow-hide"]
+}
