@@ -12,7 +12,7 @@ use tauri::{
     image::Image,
     menu::{CheckMenuItem, Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    ActivationPolicy, AppHandle, Manager, WebviewWindow,
+    ActivationPolicy, AppHandle, Emitter, Manager, WebviewWindow,
 };
 
 /// 用户在 macOS 里排第一的首选语言（如 zh-Hans-CN、ja-JP、en-US）。
@@ -107,8 +107,32 @@ fn position_and_show(window: &WebviewWindow) {
     let _ = window.set_focus();
 }
 
-/// 在主线程上把卡片放到鼠标所在屏幕右下角再显示；已显示时不重复弹。
-fn reveal_card(app: &AppHandle) {
+static FRONTEND_READY: AtomicBool = AtomicBool::new(false);
+static SHOW_PENDING: AtomicBool = AtomicBool::new(false);
+
+const CARD_WIDTH: f64 = 360.0;
+
+/// 按语言设定卡片固定高度（启动时由前端调用一次）；宽度固定 360。
+#[tauri::command]
+fn set_card_height(app: AppHandle, height: f64) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if let Some(window) = handle.get_webview_window("card") {
+            let _ = window.set_size(tauri::LogicalSize::new(CARD_WIDTH, height));
+        }
+    });
+}
+
+/// 前端已经加载完并注册好 prepare-show 监听。
+#[tauri::command]
+fn frontend_ready() {
+    FRONTEND_READY.store(true, Ordering::SeqCst);
+}
+
+/// 前端已经抽好新的一组诗、加载好背景图：在主线程上定位并显示卡片。
+#[tauri::command]
+fn card_ready(app: AppHandle) {
+    SHOW_PENDING.store(false, Ordering::SeqCst);
     let handle = app.clone();
     let _ = app.run_on_main_thread(move || {
         if let Some(window) = handle.get_webview_window("card") {
@@ -116,6 +140,28 @@ fn reveal_card(app: &AppHandle) {
                 position_and_show(&window);
             }
         }
+    });
+}
+
+/// 在主线程上请求显示卡片：先让前端抽新的一组诗并加载配图（prepare-show），
+/// 前端准备好后回调 card_ready 再定位显示；已显示时不重复弹。
+fn reveal_card(app: &AppHandle) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        let Some(window) = handle.get_webview_window("card") else {
+            return;
+        };
+        if window.is_visible().unwrap_or(false) {
+            return;
+        }
+        if SHOW_PENDING.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        if FRONTEND_READY.load(Ordering::SeqCst) && window.emit("prepare-show", ()).is_ok() {
+            return;
+        }
+        SHOW_PENDING.store(false, Ordering::SeqCst);
+        position_and_show(&window);
     });
 }
 
@@ -148,7 +194,7 @@ fn show_card_on_reopen(app: &AppHandle) {
             if window.is_visible().unwrap_or(false) {
                 let _ = window.set_focus();
             } else {
-                position_and_show(&window);
+                reveal_card(&handle);
             }
         }
     });
@@ -254,7 +300,12 @@ fn main() {
 
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![system_language])
+        .invoke_handler(tauri::generate_handler![
+            system_language,
+            set_card_height,
+            frontend_ready,
+            card_ready
+        ])
         .build(tauri::generate_context!())
         .expect("failed to build 过雨");
 

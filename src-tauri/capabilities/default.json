@@ -3,5 +3,8 @@
   "identifier": "default",
   "description": "诗卡窗口权限",
   "windows": ["card"],
-  "permissions": ["core:window:allow-hide"]
+  "permissions": [
+    "core:window:allow-hide",
+    "core:event:allow-listen"
+  ]
 }

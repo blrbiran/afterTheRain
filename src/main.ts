@@ -1,82 +1,182 @@
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
-  currentPoem,
-  goBack,
-  goForward,
-  startHistory,
-  type PoemHistory,
-} from "./history.ts";
-import {
+  backgroundLabels,
   buttonLabels,
-  headParts,
+  cardHeight,
   languageFromTag,
-  poems,
+  poemsByLanguage,
   type Language,
-} from "./poems.ts";
+  type Poem,
+} from "./poems/index.ts";
+import { sceneUrl } from "./scenes.ts";
+import {
+  cycleNext,
+  cyclePrev,
+  drawFive,
+  toggleBackground,
+} from "./selection.ts";
 import "./styles.css";
 
 const card = document.querySelector<HTMLElement>("#card")!;
 
-const poemEl = document.createElement("div");
-poemEl.className = "poem";
+const sceneImg = document.createElement("img");
+sceneImg.className = "scene-img";
+sceneImg.alt = "";
+const sceneEl = document.createElement("div");
+sceneEl.className = "scene";
+sceneEl.append(sceneImg);
 
+const titleEl = document.createElement("h1");
+titleEl.className = "title";
+const bylineEl = document.createElement("p");
+bylineEl.className = "byline";
+const headEl = document.createElement("header");
+headEl.className = "head";
+headEl.append(titleEl, bylineEl);
+
+const contentEl = document.createElement("div");
+contentEl.className = "content";
+
+const sourceEl = document.createElement("p");
+sourceEl.className = "source";
+
+const aboutButton = document.createElement("button");
+aboutButton.type = "button";
+aboutButton.className = "about";
 const nextButton = document.createElement("button");
 nextButton.type = "button";
 nextButton.className = "next";
+const actionsEl = document.createElement("div");
+actionsEl.className = "actions";
+actionsEl.append(aboutButton, nextButton);
 
-card.append(poemEl, nextButton);
+const bodyEl = document.createElement("div");
+bodyEl.className = "body";
+bodyEl.append(headEl, contentEl, sourceEl, actionsEl);
 
-async function main() {
-  const tag = await invoke<string>("system_language");
-  const language: Language = languageFromTag(tag);
-  const bundle = poems[language];
+card.append(sceneEl, bodyEl);
 
-  card.dataset.lang = language;
-  nextButton.textContent = buttonLabels[language];
+let language: Language = "zh";
+let pool: readonly Poem[] = [];
+let draw: readonly Poem[] = [];
+let index = 0;
+let showingBackground = false;
 
-  let history: PoemHistory = startHistory(0);
+function bylineText(poem: Poem): string {
+  if (language === "zh") {
+    return poem.dynasty ? `${poem.dynasty} · ${poem.author}` : poem.author;
+  }
+  if (language === "ja") {
+    return `—— ${poem.author}`;
+  }
+  return poem.author;
+}
 
-  function showPoem(index: number) {
-    const poem = bundle[index];
+function displayedTitle(poem: Poem): string {
+  if (!poem.title) {
+    return "";
+  }
+  return language === "zh" ? `《${poem.title}》` : poem.title;
+}
 
-    const head = document.createElement("p");
-    head.className = "head";
-    for (const part of headParts(poem, language)) {
-      if (part.kind === "separator") {
-        head.append(part.text);
-      } else {
-        const span = document.createElement("span");
-        span.className = part.kind;
-        span.textContent = part.text;
-        head.append(span);
-      }
-    }
-
-    const verses = poem.lines.map((line) => {
+function renderContent(poem: Poem) {
+  if (showingBackground && poem.background) {
+    const p = document.createElement("p");
+    p.className = "background";
+    p.textContent = poem.background;
+    contentEl.replaceChildren(p);
+  } else {
+    const verses = document.createElement("div");
+    verses.className = "verses";
+    poem.lines.forEach((line) => {
       const p = document.createElement("p");
       p.className = "verse";
       p.textContent = line;
-      return p;
+      verses.append(p);
     });
-
-    poemEl.replaceChildren(head, ...verses);
+    contentEl.replaceChildren(verses);
   }
+  aboutButton.setAttribute(
+    "aria-pressed",
+    String(showingBackground && Boolean(poem.background)),
+  );
+}
 
-  function nextPoem() {
-    history = goForward(history, bundle.length);
-    showPoem(currentPoem(history));
+function renderPoem() {
+  const poem = draw[index];
+  if (!poem) {
+    return;
   }
+  card.dataset.lang = language;
+  sceneImg.src = sceneUrl(poem.scene);
+  titleEl.textContent = displayedTitle(poem);
+  bylineEl.textContent = bylineText(poem);
+  sourceEl.textContent = [poem.source, poem.year].filter(Boolean).join(" · ");
+  aboutButton.hidden = !poem.background;
+  showingBackground = false;
+  renderContent(poem);
+}
 
-  function previousPoem() {
-    const back = goBack(history);
-    if (back === history) {
-      return;
-    }
-    history = back;
-    showPoem(currentPoem(history));
+function nextPoem() {
+  index = cycleNext(index, draw.length);
+  renderPoem();
+}
+
+function previousPoem() {
+  index = cyclePrev(index, draw.length);
+  renderPoem();
+}
+
+function toggleBackgroundView() {
+  const poem = draw[index];
+  if (!poem) {
+    return;
   }
+  showingBackground = toggleBackground(showingBackground, poem);
+  renderContent(poem);
+}
 
+function preloadImage(url: string): Promise<void> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      if (typeof img.decode === "function") {
+        img.decode().then(
+          () => resolve(),
+          () => resolve(),
+        );
+      } else {
+        resolve();
+      }
+    };
+    img.onerror = () => resolve();
+    img.src = url;
+  });
+}
+
+async function prepareShow() {
+  draw = drawFive(pool, draw.length > 0 ? draw : null);
+  index = 0;
+  const urls = [...new Set(draw.map((poem) => sceneUrl(poem.scene)))];
+  await Promise.all(urls.map(preloadImage));
+  renderPoem();
+  await invoke("card_ready");
+}
+
+async function main() {
+  const tag = await invoke<string>("system_language");
+  language = languageFromTag(tag);
+  pool = poemsByLanguage[language];
+  await invoke("set_card_height", { height: cardHeight(language) });
+  nextButton.textContent = buttonLabels[language];
+  aboutButton.textContent = backgroundLabels[language];
+
+  draw = drawFive(pool, null);
+  renderPoem();
+
+  aboutButton.addEventListener("click", toggleBackgroundView);
   nextButton.addEventListener("click", nextPoem);
 
   window.addEventListener("keydown", (event) => {
@@ -88,11 +188,23 @@ async function main() {
       previousPoem();
     } else if (event.key === "Escape") {
       event.preventDefault();
-      getCurrentWindow().hide();
+      void getCurrentWindow().hide();
+    } else if (event.key === "Enter") {
+      if (event.target instanceof HTMLButtonElement) {
+        // 让有焦点的按钮自己触发一次点击，避免和全局 Enter 重复处理
+        return;
+      }
+      event.preventDefault();
+      toggleBackgroundView();
     }
   });
 
-  showPoem(currentPoem(history));
+  let queue: Promise<void> = Promise.resolve();
+  await listen("prepare-show", () => {
+    queue = queue.then(prepareShow, prepareShow);
+  });
+
+  await invoke("frontend_ready");
 }
 
 void main();
