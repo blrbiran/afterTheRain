@@ -28,14 +28,33 @@ test("id 唯一且符合 zh- 规范，必填字段齐全", () => {
     assert.ok(!ids.has(poem.id), `duplicate id ${poem.id}`);
     ids.add(poem.id);
     assert.equal(typeof poem.title, "string", poem.id);
+    assert.ok(poem.title.length > 0, poem.id);
     assert.ok(poem.author.length > 0, poem.id);
-    assert.equal(poem.dynasty, "唐", poem.id);
+    assert.ok(typeof poem.dynasty === "string" && poem.dynasty.length > 0, poem.id);
     assert.ok(Array.isArray(poem.lines) && poem.lines.length > 0, poem.id);
     assert.ok((SCENES as readonly string[]).includes(poem.scene), poem.id);
     assert.ok(Array.isArray(poem.refs) && poem.refs.length >= 1, poem.id);
     for (const ref of poem.refs) {
       assert.match(ref, /^https?:\/\//, `${poem.id} bad ref ${ref}`);
     }
+  }
+});
+
+test("不再只收唐诗：至少 15 首来自其他朝代，覆盖多个朝代", () => {
+  const nonTang = zhPoems.filter((poem) => poem.dynasty !== "唐");
+  assert.ok(nonTang.length >= 15, `only ${nonTang.length} non-Tang poems`);
+  const dynasties = new Set(nonTang.map((poem) => poem.dynasty));
+  assert.ok(dynasties.size >= 5, `only dynasties ${[...dynasties].join(",")}`);
+  // 词/曲作品写词牌名（标题里含间隔号）
+  for (const id of [
+    "zh-liqingzhao-rumengling",
+    "zh-mazhiyuan-tianjingsha-qiutian",
+    "zh-guanhanqing-sikuaiyu-bieqing",
+    "zh-liyu-yumeiren",
+  ]) {
+    const poem = zhPoems.find((p) => p.id === id);
+    assert.ok(poem, id);
+    assert.match(poem.title, /·/, id);
   }
 });
 
@@ -76,45 +95,53 @@ test("同一作者不超过 6 首", () => {
   }
 });
 
-test("有来源的字段：source/year/background 非空时格式与句数合理", () => {
+test("至少 25 首有合格的 background，且不写来源套话", () => {
+  const withBackground = zhPoems.filter((poem) => poem.background);
+  assert.ok(withBackground.length >= 25, `only ${withBackground.length} with background`);
   for (const poem of zhPoems) {
-    if (poem.source !== undefined) {
-      assert.ok(poem.source.trim().length > 0, poem.id);
+    if (poem.background === undefined) {
+      continue;
     }
-    if (poem.year !== undefined) {
-      assert.ok(poem.year.trim().length > 0, poem.id);
-    }
-    if (poem.background !== undefined) {
-      assert.ok(poem.background.trim().length > 0, poem.id);
-      const sentences = poem.background.match(/[。！？]/g) ?? [];
-      assert.ok(
-        sentences.length >= 1 && sentences.length <= 3,
-        `${poem.id} background has ${sentences.length} sentences`,
-      );
-    }
+    assert.ok(poem.background.trim().length > 0, poem.id);
+    assert.ok(!/维基百科|维基文库|该页注明|将其列为/.test(poem.background), poem.id);
+    assert.ok(!/的代表作之一|代表作之一/.test(poem.background), poem.id);
+    const sentences = poem.background.match(/[。！？]/g) ?? [];
+    assert.ok(
+      sentences.length >= 1 && sentences.length <= 3,
+      `${poem.id} background has ${sentences.length} sentences`,
+    );
   }
-  // 每首都有出处；background 可选（没有可靠依据就不写），有年份的至少 1 首
-  assert.ok(zhPoems.filter((p) => p.source).length >= 50);
-  assert.ok(zhPoems.filter((p) => p.year).length >= 1);
 });
 
-test("refs 至少含一个真的收录这首诗原文的来源；有 background 时有支持该事实的参考页", () => {
+test("refs：每首都有能直接打开看到原文的页面（维基文库），不用 JSON 数据文件", () => {
   for (const poem of zhPoems) {
-    const textRef = poem.refs.some(
-      (ref) => ref.includes("github.com/chinese-poetry/chinese-poetry") || ref.includes("wikisource.org"),
+    const hasReadableText = poem.refs.some(
+      (ref) => ref.includes("zh.wikisource.org/wiki/") || ref.includes("zh.wikipedia.org/wiki/"),
     );
-    assert.ok(textRef, `${poem.id} 缺少收录原文的 ref`);
-    if (poem.background) {
-      if (poem.id === "zh-libai-jingyesi") {
-        assert.ok(poem.refs.some((ref) => ref.includes("zh.wikisource.org/wiki/靜夜思")), poem.id);
-      } else {
-        assert.ok(
-          poem.refs.some((ref) => ref.includes("zh.wikipedia.org/wiki/")),
-          `${poem.id} 有 background 但缺少支持该事实的维基百科页`,
-        );
-      }
+    assert.ok(hasReadableText, `${poem.id} 缺少可直接打开的来源页`);
+    assert.ok(
+      poem.refs.some((ref) => ref.includes("zh.wikisource.org/wiki/")),
+      `${poem.id} 缺少维基文库原文页`,
+    );
+    for (const ref of poem.refs) {
+      assert.ok(!ref.includes("github.com/chinese-poetry"), `${poem.id} 仍引用 JSON 数据集`);
     }
   }
+});
+
+test("source 尽量具体：有出处的诗写卷次或诗集", () => {
+  const withSource = zhPoems.filter((poem) => poem.source);
+  assert.ok(withSource.length >= 45, `only ${withSource.length} with source`);
+  for (const poem of zhPoems) {
+    if (poem.source !== undefined) {
+      assert.ok(poem.source.startsWith("《"), poem.id);
+    }
+  }
+  // 唐诗里有卷次的应写卷次，不再全部是笼统的《全唐诗》
+  const tangWithSource = zhPoems.filter((p) => p.dynasty === "唐" && p.source);
+  const withVolume = tangWithSource.filter((p) => /卷/.test(p.source!));
+  assert.ok(withVolume.length >= 15, `only ${withVolume.length} with volume`);
+  assert.ok(zhPoems.filter((p) => p.year).length >= 1);
 });
 
 test("v0.3 原有的 5 首原样保留（文字一字不差）", () => {
