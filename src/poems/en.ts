@@ -1,0 +1,75 @@
+import type { Poem } from "./types.ts";
+
+export const enPoems: Poem[] = [
+  {
+    id: "en-stevenson-rain",
+    title: "Rain",
+    author: "Robert Louis Stevenson",
+    lines: [
+      "The rain is raining all around,",
+      "It falls on field and tree,",
+      "It rains on the umbrellas here,",
+      "And on the ships at sea.",
+    ],
+    scene: "rain",
+    refs: ["https://en.wikisource.org/wiki/A_Child%27s_Garden_of_Verses/Rain"],
+  },
+  {
+    id: "en-stevenson-happy-thought",
+    title: "Happy Thought",
+    author: "Robert Louis Stevenson",
+    lines: [
+      "The world is so full of a number of things,",
+      "I'm sure we should all be as happy as kings.",
+    ],
+    scene: "spring",
+    refs: ["https://en.wikisource.org/wiki/A_Child%27s_Garden_of_Verses/Happy_Thought"],
+  },
+  {
+    id: "en-rossetti-who-has-seen-the-wind",
+    title: "Who Has Seen the Wind?",
+    author: "Christina Rossetti",
+    lines: [
+      "Who has seen the wind?",
+      "Neither I nor you:",
+      "But when the leaves hang trembling,",
+      "The wind is passing through.",
+      "",
+      "Who has seen the wind?",
+      "Neither you nor I:",
+      "But when the trees bow down their heads,",
+      "The wind is passing by.",
+    ],
+    scene: "autumn",
+    refs: ["https://en.wikisource.org/wiki/Sing-Song/Who_Has_Seen_the_Wind%3F"],
+  },
+  {
+    id: "en-tennyson-the-eagle",
+    title: "The Eagle",
+    author: "Alfred, Lord Tennyson",
+    lines: [
+      "He clasps the crag with crooked hands;",
+      "Close to the sun in lonely lands,",
+      "Ring'd with the azure world, he stands.",
+      "",
+      "The wrinkled sea beneath him crawls;",
+      "He watches from his mountain walls,",
+      "And like a thunderbolt he falls.",
+    ],
+    scene: "mountain",
+    refs: ["https://en.wikisource.org/wiki/The_Eagle_(Tennyson)"],
+  },
+  {
+    id: "en-blake-auguries-of-innocence",
+    title: "Auguries of Innocence (opening lines)",
+    author: "William Blake",
+    lines: [
+      "To see a world in a grain of sand",
+      "And a heaven in a wild flower,",
+      "Hold infinity in the palm of your hand",
+      "And eternity in an hour.",
+    ],
+    scene: "field",
+    refs: ["https://en.wikisource.org/wiki/Auguries_of_Innocence"],
+  },
+];
