@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+dist/
+target/
+
+# 团队花名册和各成员的工作目录，只在本机
+.cafe
+worktrees/
