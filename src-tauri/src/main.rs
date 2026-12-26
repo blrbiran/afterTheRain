@@ -42,8 +42,9 @@ struct ScreenRect {
 }
 
 impl ScreenRect {
+    /// 与 AppKit `NSMouseInRect(point, frame, false)` 一致：包含左/上边界，不包含右/下边界。
     fn contains(&self, x: f64, y: f64) -> bool {
-        x >= self.x && x < self.x + self.width && y >= self.y && y < self.y + self.height
+        x >= self.x && x < self.x + self.width && y > self.y && y <= self.y + self.height
     }
 }
 
@@ -344,5 +345,58 @@ mod tests {
             bottom_right_origin(visible_normal, 300.0),
             (3036.0, 24.0)
         );
+    }
+
+    #[test]
+    fn 鼠标在副屏最上沿时选中副屏() {
+        let frames = [
+            ScreenRect {
+                x: 0.0,
+                y: 0.0,
+                width: 1800.0,
+                height: 1169.0,
+            },
+            ScreenRect {
+                x: 1800.0,
+                y: 454.0,
+                width: 3440.0,
+                height: 1440.0,
+            },
+        ];
+        // 副屏最上沿 y = 454 + 1440 = 1894。
+        assert_eq!(screen_index_for_point(&frames, 3000.0, 1894.0), Some(1));
+        assert_eq!(screen_index_for_point(&frames, 3000.0, 1895.0), None);
+    }
+
+    #[test]
+    fn 上下相邻屏幕交界处只选中一块且选对() {
+        // Cocoa 非翻转坐标：下方屏 A（y 0..900）与上方屏 B（y 900..1800）。
+        // 交界 y = 900 是 A 的上边界（算在内），是 B 的下边界（不算在内）。
+        let frames = [
+            ScreenRect {
+                x: 0.0,
+                y: 0.0,
+                width: 1440.0,
+                height: 900.0,
+            },
+            ScreenRect {
+                x: 0.0,
+                y: 900.0,
+                width: 1440.0,
+                height: 900.0,
+            },
+        ];
+        let matched: Vec<usize> = frames
+            .iter()
+            .enumerate()
+            .filter(|(_, frame)| frame.contains(400.0, 900.0))
+            .map(|(index, _)| index)
+            .collect();
+        assert_eq!(matched, vec![0]);
+        assert_eq!(screen_index_for_point(&frames, 400.0, 900.0), Some(0));
+        assert_eq!(screen_index_for_point(&frames, 400.0, 899.5), Some(0));
+        assert_eq!(screen_index_for_point(&frames, 400.0, 900.5), Some(1));
+        assert_eq!(screen_index_for_point(&frames, 400.0, 1800.0), Some(1));
+        assert_eq!(screen_index_for_point(&frames, 400.0, 1801.0), None);
     }
 }
