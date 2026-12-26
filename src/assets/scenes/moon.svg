@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" role="img" aria-label="月夜松影与水面月光">
+  <defs>
+    <linearGradient id="moon-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d3043"/>
+      <stop offset=".42" stop-color="#2e4a5e"/>
+      <stop offset=".74" stop-color="#6e8589"/>
+      <stop offset="1" stop-color="#d9d2bd"/>
+    </linearGradient>
+    <radialGradient id="moon-glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#f9f1d6" stop-opacity=".55"/>
+      <stop offset=".45" stop-color="#e9e5cf" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#cdd8d6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moon-disc" cx=".38" cy=".36" r=".72">
+      <stop offset="0" stop-color="#fdf8e6"/>
+      <stop offset=".68" stop-color="#f3ebd1"/>
+      <stop offset="1" stop-color="#e2d9bd"/>
+    </radialGradient>
+    <linearGradient id="moon-far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#254155"/>
+      <stop offset="1" stop-color="#4d6b78"/>
+    </linearGradient>
+    <linearGradient id="moon-mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a3142"/>
+      <stop offset="1" stop-color="#31505e"/>
+    </linearGradient>
+    <linearGradient id="moon-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d5d6b"/>
+      <stop offset=".6" stop-color="#355260"/>
+      <stop offset="1" stop-color="#6d7d7c"/>
+    </linearGradient>
+    <linearGradient id="moon-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".8" stop-color="#fff"/>
+      <stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <mask id="moon-mask">
+      <rect width="360" height="240" fill="url(#moon-fade)"/>
+    </mask>
+    <filter id="moon-blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="moon-blur-sm" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+    <filter id="moon-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="11" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .8  0 0 0 0 .8  0 0 0 0 .75  0 0 0 .06 0"/>
+    </filter>
+  </defs>
+
+  <g mask="url(#moon-mask)">
+    <rect width="360" height="240" fill="url(#moon-sky)"/>
+
+    <!-- 星 -->
+    <g fill="#f4edd6">
+      <circle cx="34" cy="34" r="1.1" opacity=".8"/>
+      <circle cx="62" cy="58" r=".8" opacity=".55"/>
+      <circle cx="190" cy="30" r="1" opacity=".75"/>
+      <circle cx="224" cy="52" r=".8" opacity=".5"/>
+      <circle cx="262" cy="26" r="1.1" opacity=".7"/>
+      <circle cx="302" cy="48" r=".9" opacity=".6"/>
+      <circle cx="332" cy="24" r="1" opacity=".75"/>
+      <circle cx="148" cy="22" r=".8" opacity=".55"/>
+      <circle cx="280" cy="68" r=".7" opacity=".45"/>
+      <circle cx="22" cy="68" r=".8" opacity=".5"/>
+    </g>
+
+    <!-- 月 -->
+    <circle cx="118" cy="82" r="74" fill="url(#moon-glow)"/>
+    <circle cx="118" cy="82" r="33" fill="url(#moon-disc)"/>
+    <g fill="#ded4b6" opacity=".35">
+      <ellipse cx="108" cy="72" rx="9" ry="7"/>
+      <ellipse cx="128" cy="88" rx="11" ry="8"/>
+      <ellipse cx="108" cy="96" rx="6" ry="5"/>
+      <circle cx="130" cy="68" r="4"/>
+    </g>
+
+    <!-- 薄云 -->
+    <g fill="#dbe2da" filter="url(#moon-blur-sm)">
+      <path d="M66 94 Q104 86 142 94 Q168 99 186 96 Q162 104 132 102 Q98 103 66 94 Z" opacity=".38"/>
+      <path d="M158 64 Q190 58 220 64 Q232 68 242 66 Q222 74 196 72 Q176 72 158 64 Z" opacity=".22"/>
+      <path d="M30 118 Q74 112 118 118 Q140 121 154 118 Q124 126 86 124 Q54 124 30 118 Z" opacity=".18"/>
+      <path d="M236 102 Q264 96 292 102 Q304 105 316 102 Q294 110 268 108 Q250 108 236 102 Z" opacity=".2"/>
+    </g>
+
+    <!-- 远山 -->
+    <path d="M-12 158 Q18 132 46 144 Q66 120 92 140 Q114 130 134 148 Q158 136 180 150 Q206 132 232 146 Q258 136 284 150 Q314 134 372 156 L372 184 L-12 184 Z" fill="url(#moon-far)" opacity=".92"/>
+    <g fill="#dfe3d6" opacity=".2" filter="url(#moon-blur-sm)">
+      <ellipse cx="90" cy="156" rx="72" ry="6"/>
+      <ellipse cx="270" cy="158" rx="84" ry="6"/>
+    </g>
+    <!-- 近岸 -->
+    <path d="M-12 174 Q44 162 96 172 Q140 180 174 174 L174 186 L-12 186 Z" fill="url(#moon-mid)"/>
+    <path d="M238 180 Q282 166 326 174 Q348 178 372 172 L372 188 L232 188 Z" fill="url(#moon-mid)"/>
+
+    <!-- 水面与月影 -->
+    <path d="M-12 184 Q90 178 180 184 Q270 190 372 184 L372 240 L-12 240 Z" fill="url(#moon-water)"/>
+    <g stroke="#e8e0c6" stroke-linecap="round" fill="none" opacity=".62">
+      <path d="M98 190 q20 -2 40 0" stroke-width="1.6"/>
+      <path d="M106 196 q14 -2 28 0" stroke-width="1.2"/>
+      <path d="M94 202 q22 -2 44 0" stroke-width="1.4"/>
+      <path d="M112 208 q10 -1 20 0" stroke-width="1"/>
+      <path d="M100 214 q16 -2 32 0" stroke-width="1.1"/>
+      <path d="M116 220 q8 -1 16 0" stroke-width=".9"/>
+    </g>
+    <g stroke="#9db4b8" stroke-linecap="round" fill="none" opacity=".45">
+      <path d="M28 194 q18 -2 36 0" stroke-width="1"/>
+      <path d="M210 196 q18 -2 36 0" stroke-width="1"/>
+      <path d="M252 204 q14 -2 28 0" stroke-width=".9"/>
+      <path d="M164 206 q12 -2 24 0" stroke-width=".9"/>
+      <path d="M288 212 q16 -2 32 0" stroke-width="1"/>
+      <path d="M62 214 q14 -2 28 0" stroke-width=".9"/>
+      <path d="M222 218 q12 -1 24 0" stroke-width=".8"/>
+    </g>
+
+    <!-- 小舟孤影 -->
+    <g opacity=".85">
+      <path d="M236 190 q16 5 34 0 l-5 5 q-12 2 -24 0 Z" fill="#162a36"/>
+      <path d="M254 186 q2 -8 6 -11" stroke="#162a36" stroke-width="1.1" fill="none"/>
+      <circle cx="260" cy="174" r="1.8" fill="#162a36"/>
+      <path d="M250 191 q15 4 30 0" stroke="#cfd8cf" stroke-width=".8" fill="none" opacity=".6"/>
+    </g>
+
+    <!-- 右前景松枝 -->
+    <g>
+      <path d="M372 42 Q330 52 296 70 Q272 80 254 98 Q282 86 312 76 Q340 66 372 62 Z" fill="#122532"/>
+      <path d="M340 58 Q322 76 306 92" stroke="#122532" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <path d="M308 74 Q292 86 280 102" stroke="#122532" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M318 66 Q304 58 292 60" stroke="#122532" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- 松针簇 -->
+      <g stroke="#16313f" stroke-width="1.25" stroke-linecap="round" fill="none">
+        <path d="M254 99 q-12 -14 -26 -18 M254 99 q-12 -10 -28 -11 M254 99 q-10 -6 -26 -4 M254 99 q-10 1 -23 7 M254 99 q-8 4 -17 13"/>
+        <path d="M282 102 q-12 -13 -25 -16 M282 102 q-11 -9 -26 -9 M282 102 q-9 -5 -24 -2 M282 102 q-9 2 -21 8"/>
+        <path d="M304 91 q-10 -12 -22 -15 M304 91 q-10 -8 -23 -8 M304 91 q-8 -4 -21 -1 M304 91 q-8 2 -19 7"/>
+        <path d="M292 61 q-12 -10 -24 -11 M292 61 q-10 -5 -22 -3 M292 61 q-10 1 -21 5"/>
+        <path d="M332 68 q-5 -10 -14 -15 M332 68 q-2 -9 -10 -15 M332 68 q4 -8 10 -12"/>
+        <path d="M360 46 q-10 -8 -20 -8 M360 46 q-8 -3 -18 0 M360 46 q-6 2 -14 7"/>
+      </g>
+      <!-- 松枝上的月白高光 -->
+      <path d="M330 54 Q300 64 270 82" stroke="#c8d3c8" stroke-width=".8" fill="none" opacity=".35"/>
+    </g>
+
+    <!-- 左前景草 -->
+    <g stroke="#122a36" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".9">
+      <path d="M-4 220 Q10 196 6 176"/>
+      <path d="M6 222 Q18 200 22 184"/>
+      <path d="M18 224 Q24 206 34 194"/>
+      <path d="M2 222 Q14 210 16 194"/>
+      <path d="M36 226 Q38 212 46 202"/>
+    </g>
+
+    <rect width="360" height="240" filter="url(#moon-grain)" opacity=".8"/>
+  </g>
+</svg>
