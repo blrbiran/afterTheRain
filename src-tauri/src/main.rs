@@ -122,6 +122,20 @@ fn show_card_on_unlock(app: &AppHandle) {
     }
 }
 
+/// 应用运行时被再次打开：显示并取焦点；已显示时不收起、不重绘，只保证键盘可用。
+fn show_card_on_reopen(app: &AppHandle) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if let Some(window) = handle.get_webview_window("card") {
+            if window.is_visible().unwrap_or(false) {
+                let _ = window.set_focus();
+            } else {
+                position_and_show(&window);
+            }
+        }
+    });
+}
+
 struct UnlockObserverIvars {
     app: AppHandle,
     paused: Arc<AtomicBool>,
@@ -174,7 +188,7 @@ fn observe_unlock(app: AppHandle, paused: Arc<AtomicBool>) {
 }
 
 fn main() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .setup(|app| {
             app.set_activation_policy(ActivationPolicy::Accessory);
 
@@ -222,8 +236,14 @@ fn main() {
 
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("failed to run 过雨");
+        .build(tauri::generate_context!())
+        .expect("failed to build 过雨");
+
+    app.run(|app_handle, event| {
+        if let tauri::RunEvent::Reopen { .. } = event {
+            show_card_on_reopen(app_handle);
+        }
+    });
 }
 
 #[cfg(test)]
