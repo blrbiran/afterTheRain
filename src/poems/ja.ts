@@ -39,12 +39,9 @@ export const jaPoems: Poem[] = [
       "露にぬれつつ",
     ],
     source: "『後撰和歌集』秋中302",
-    background: "『小倉百人一首』第1番の歌。作者は第38代天皇・天智天皇。",
     scene: "field",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E5%A4%A9%E6%99%BA%E5%A4%A9%E7%9A%87",
     ],
   },
   {
@@ -59,12 +56,9 @@ export const jaPoems: Poem[] = [
       "天の香具山",
     ],
     source: "『新古今和歌集』夏175",
-    background: "『小倉百人一首』第2番の歌。作者は第41代天皇・持統天皇。",
     scene: "spring",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E6%8C%81%E7%B5%B1%E5%A4%A9%E7%9A%87",
     ],
   },
   {
@@ -79,12 +73,9 @@ export const jaPoems: Poem[] = [
       "雪は降りつつ",
     ],
     source: "『新古今和歌集』冬675",
-    background: "『小倉百人一首』第4番の歌。作者は奈良時代の歌人・山部赤人で、三十六歌仙の一人。",
     scene: "snow",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E5%B1%B1%E9%83%A8%E8%B5%A4%E4%BA%BA",
     ],
   },
   {
@@ -102,7 +93,6 @@ export const jaPoems: Poem[] = [
     scene: "autumn",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -120,7 +110,6 @@ export const jaPoems: Poem[] = [
     scene: "snow",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -138,7 +127,6 @@ export const jaPoems: Poem[] = [
     scene: "moon",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -156,7 +144,6 @@ export const jaPoems: Poem[] = [
     scene: "mountain",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -171,12 +158,9 @@ export const jaPoems: Poem[] = [
       "ながめせしまに",
     ],
     source: "『古今和歌集』春下113",
-    background: "『小倉百人一首』第9番の歌。作者は平安時代前期の女流歌人・小野小町で、六歌仙・三十六歌仙の一人。",
     scene: "spring",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E5%B0%8F%E9%87%8E%E5%B0%8F%E7%94%BA",
     ],
   },
   {
@@ -194,7 +178,6 @@ export const jaPoems: Poem[] = [
     scene: "sea",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -212,7 +195,6 @@ export const jaPoems: Poem[] = [
     scene: "river",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -230,7 +212,6 @@ export const jaPoems: Poem[] = [
     scene: "spring",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -245,12 +226,9 @@ export const jaPoems: Poem[] = [
       "水くくるとは",
     ],
     source: "『古今和歌集』秋下294",
-    background: "『小倉百人一首』第17番の歌。作者は平安時代初期の歌人・在原業平朝臣で、六歌仙・三十六歌仙の一人。『伊勢物語』の主人公のモデルとされる。",
     scene: "river",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E5%9C%A8%E5%8E%9F%E6%A5%AD%E5%B9%B3",
     ],
   },
   {
@@ -268,7 +246,6 @@ export const jaPoems: Poem[] = [
     scene: "moon",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -286,7 +263,6 @@ export const jaPoems: Poem[] = [
     scene: "autumn",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -304,7 +280,6 @@ export const jaPoems: Poem[] = [
     scene: "moon",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -322,7 +297,6 @@ export const jaPoems: Poem[] = [
     scene: "autumn",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -340,7 +314,6 @@ export const jaPoems: Poem[] = [
     scene: "autumn",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -358,7 +331,6 @@ export const jaPoems: Poem[] = [
     scene: "mountain",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -376,7 +348,6 @@ export const jaPoems: Poem[] = [
     scene: "autumn",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -394,7 +365,6 @@ export const jaPoems: Poem[] = [
     scene: "moon",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -409,12 +379,9 @@ export const jaPoems: Poem[] = [
       "降れる白雪",
     ],
     source: "『古今和歌集』冬332",
-    background: "『小倉百人一首』第31番の歌。作者は平安時代前期から中期の歌人・坂上是則で、三十六歌仙の一人。",
     scene: "snow",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E5%9D%82%E4%B8%8A%E6%98%AF%E5%89%87",
     ],
   },
   {
@@ -429,12 +396,9 @@ export const jaPoems: Poem[] = [
       "紅葉なりけり",
     ],
     source: "『古今和歌集』秋下303",
-    background: "『小倉百人一首』第32番の歌。作者は平安時代前期の官人・歌人。",
     scene: "river",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E6%98%A5%E9%81%93%E5%88%97%E6%A8%B9",
     ],
   },
   {
@@ -452,7 +416,6 @@ export const jaPoems: Poem[] = [
     scene: "spring",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -467,12 +430,9 @@ export const jaPoems: Poem[] = [
       "香ににほひける",
     ],
     source: "『古今和歌集』春上42",
-    background: "『小倉百人一首』第35番の歌。作者は平安時代前期の歌人・紀貫之で、『古今和歌集』の撰者の一人。",
     scene: "spring",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%B4%80%E8%B2%AB%E4%B9%8B",
     ],
   },
   {
@@ -487,12 +447,9 @@ export const jaPoems: Poem[] = [
       "月宿るらむ",
     ],
     source: "『古今和歌集』夏166",
-    background: "『小倉百人一首』第36番の歌。作者は平安時代中期の歌人・清原深養父で、中古三十六歌仙の一人。",
     scene: "moon",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E6%B8%85%E5%8E%9F%E6%B7%B1%E9%A4%8A%E7%88%B6",
     ],
   },
   {
@@ -507,12 +464,9 @@ export const jaPoems: Poem[] = [
       "玉ぞ散りける",
     ],
     source: "『後撰和歌集』秋中308",
-    background: "『小倉百人一首』第37番の歌。作者は平安時代前期の官人・歌人で、文屋康秀の子。",
     scene: "field",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E6%96%87%E5%B1%8B%E6%9C%9D%E5%BA%B7",
     ],
   },
   {
@@ -530,7 +484,6 @@ export const jaPoems: Poem[] = [
     scene: "sea",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -545,12 +498,9 @@ export const jaPoems: Poem[] = [
       "戀の道かな",
     ],
     source: "『新古今和歌集』恋一1071",
-    background: "『小倉百人一首』第46番の歌。作者は平安時代中期の歌人・曽禰好忠で、中古三十六歌仙の一人。",
     scene: "sea",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E6%9B%BD%E7%A6%B0%E5%A5%BD%E5%BF%A0",
     ],
   },
   {
@@ -568,7 +518,6 @@ export const jaPoems: Poem[] = [
     scene: "field",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -586,7 +535,6 @@ export const jaPoems: Poem[] = [
     scene: "sea",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -604,7 +552,6 @@ export const jaPoems: Poem[] = [
     scene: "mountain",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -619,12 +566,9 @@ export const jaPoems: Poem[] = [
       "夜半の月かな",
     ],
     source: "『新古今和歌集』雑上1497",
-    background: "『小倉百人一首』第57番の歌。作者は平安時代中期の作家・歌人で、『源氏物語』の作者として知られる紫式部。",
     scene: "moon",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%B4%AB%E5%BC%8F%E9%83%A8",
     ],
   },
   {
@@ -639,12 +583,9 @@ export const jaPoems: Poem[] = [
       "天の橋立",
     ],
     source: "『金葉和歌集』雑上586",
-    background: "『小倉百人一首』第60番の歌。作者は平安時代中期の女流歌人・小式部内侍。母は和泉式部で、母と共に彰子に出仕した。",
     scene: "mountain",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E5%B0%8F%E5%BC%8F%E9%83%A8%E5%86%85%E4%BE%8D",
     ],
   },
   {
@@ -662,7 +603,6 @@ export const jaPoems: Poem[] = [
     scene: "river",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -680,7 +620,6 @@ export const jaPoems: Poem[] = [
     scene: "autumn",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -698,7 +637,6 @@ export const jaPoems: Poem[] = [
     scene: "sunset",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -716,7 +654,6 @@ export const jaPoems: Poem[] = [
     scene: "field",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -734,7 +671,6 @@ export const jaPoems: Poem[] = [
     scene: "sea",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -752,7 +688,6 @@ export const jaPoems: Poem[] = [
     scene: "sea",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -770,7 +705,6 @@ export const jaPoems: Poem[] = [
     scene: "moon",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -788,7 +722,6 @@ export const jaPoems: Poem[] = [
     scene: "moon",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -803,12 +736,9 @@ export const jaPoems: Poem[] = [
       "秋の夕暮",
     ],
     source: "『新古今和歌集』秋下491",
-    background: "『小倉百人一首』第87番の歌。作者は平安時代末から鎌倉時代初期の歌人・僧侶、寂蓮。俗名は藤原定長。",
     scene: "rain",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E5%AF%82%E8%93%AE",
     ],
   },
   {
@@ -826,7 +756,6 @@ export const jaPoems: Poem[] = [
     scene: "sea",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -844,7 +773,6 @@ export const jaPoems: Poem[] = [
     scene: "autumn",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -862,7 +790,6 @@ export const jaPoems: Poem[] = [
     scene: "spring",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -877,12 +804,9 @@ export const jaPoems: Poem[] = [
       "身もこがれつつ",
     ],
     source: "『新勅撰和歌集』恋三849",
-    background: "『小倉百人一首』第97番の歌。作者は鎌倉時代初期の歌人・藤原定家。『小倉百人一首』の撰者とされる。",
     scene: "sunset",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E8%97%A4%E5%8E%9F%E5%AE%9A%E5%AE%B6",
     ],
   },
   {
@@ -900,7 +824,6 @@ export const jaPoems: Poem[] = [
     scene: "river",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
-      "https://ja.wikipedia.org/wiki/%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
   },
   {
@@ -909,7 +832,7 @@ export const jaPoems: Poem[] = [
     author: "松尾芭蕉",
     lines: [
       "古池や",
-      "蛙飛び込む",
+      "蛙飛びこむ",
       "水の音",
     ],
     source: "『蛙合』",
@@ -966,7 +889,6 @@ export const jaPoems: Poem[] = [
       "月は東に",
       "日は西に",
     ],
-    background: "与謝蕪村の代表作の一つ。春の菜の花、東の月、西の日を一句に取り合わせた作品。",
     scene: "spring",
     refs: [
       "https://ja.wikipedia.org/wiki/%E4%B8%8E%E8%AC%9D%E8%95%AA%E6%9D%91",
@@ -981,7 +903,6 @@ export const jaPoems: Poem[] = [
       "終日のたり",
       "のたりかな",
     ],
-    background: "与謝蕪村の句。春の穏やかな海のさまを「のたりのたり」と詠んだ作品。",
     scene: "sea",
     refs: [
       "https://ja.wikipedia.org/wiki/%E4%B8%8E%E8%AC%9D%E8%95%AA%E6%9D%91",
@@ -1002,7 +923,6 @@ export const jaPoems: Poem[] = [
     scene: "mountain",
     refs: [
       "https://ja.wikipedia.org/wiki/%E3%81%8A%E3%81%8F%E3%81%AE%E3%81%BB%E3%81%9D%E9%81%93",
-      "https://ja.wikipedia.org/wiki/%E6%9D%BE%E5%B0%BE%E8%8A%AD%E8%95%89",
     ],
   },
   {
@@ -1038,7 +958,6 @@ export const jaPoems: Poem[] = [
     scene: "autumn",
     refs: [
       "https://ja.wikipedia.org/wiki/%E3%81%8A%E3%81%8F%E3%81%AE%E3%81%BB%E3%81%9D%E9%81%93",
-      "https://ja.wikipedia.org/wiki/%E6%9D%BE%E5%B0%BE%E8%8A%AD%E8%95%89",
     ],
   },
   {
@@ -1050,7 +969,6 @@ export const jaPoems: Poem[] = [
       "打かさなりぬ",
       "二三片",
     ],
-    background: "与謝蕪村の句。散った牡丹の花びらが二、三片重なっているさまを詠んだ作品。",
     scene: "spring",
     refs: [
       "https://ja.wikipedia.org/wiki/%E4%B8%8E%E8%AC%9D%E8%95%AA%E6%9D%91",
@@ -1082,7 +1000,6 @@ export const jaPoems: Poem[] = [
       "泣く子かな",
     ],
     source: "『おらが春』",
-    background: "一茶の俳諧俳文集『おらが春』に収められる句。月を取ってくれと泣く子の姿を詠む。",
     scene: "moon",
     refs: [
       "https://ja.wikipedia.org/wiki/%E5%B0%8F%E6%9E%97%E4%B8%80%E8%8C%B6",
@@ -1116,7 +1033,6 @@ export const jaPoems: Poem[] = [
       "負けるな一茶",
       "是にあり",
     ],
-    background: "痩せた蛙を応援するように、自ら「一茶」の名を呼びかけた句。",
     scene: "field",
     refs: [
       "https://ja.wikipedia.org/wiki/%E5%B0%8F%E6%9E%97%E4%B8%80%E8%8C%B6",
@@ -1137,7 +1053,6 @@ export const jaPoems: Poem[] = [
     scene: "autumn",
     refs: [
       "https://ja.wikipedia.org/wiki/%E6%9F%BF%E3%81%8F%E3%81%B8%E3%81%B0%E9%90%98%E3%81%8C%E9%B3%B4%E3%82%8B%E3%81%AA%E3%82%8A%E6%B3%95%E9%9A%86%E5%AF%BA",
-      "https://ja.wikipedia.org/wiki/%E6%AD%A3%E5%B2%A1%E5%AD%90%E8%A6%8F",
     ],
   },
   {
@@ -1149,7 +1064,6 @@ export const jaPoems: Poem[] = [
       "筑波に雲も",
       "なかりけり",
     ],
-    background: "正岡子規の句。赤とんぼと、雲ひとつない筑波の空を詠んだ作品。",
     scene: "autumn",
     refs: [
       "https://ja.wikipedia.org/wiki/%E6%AD%A3%E5%B2%A1%E5%AD%90%E8%A6%8F",
@@ -1164,7 +1078,7 @@ export const jaPoems: Poem[] = [
       "つるべ取られて",
       "もらい水",
     ],
-    background: "朝顔の蔓が井戸の釣瓶に絡まったため、隣家へ水をもらいに行った情景を詠んだ句とされる。35歳のときの作で、のちに「朝顔や」と改められた。",
+    background: "35歳のときの作とされ、のちに「朝顔や」と詠み直された。",
     scene: "autumn",
     refs: [
       "https://ja.wikipedia.org/wiki/%E5%8A%A0%E8%B3%80%E5%8D%83%E4%BB%A3%E5%A5%B3",
