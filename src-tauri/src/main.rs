@@ -4,7 +4,8 @@ use std::sync::Arc;
 use objc2::rc::Retained;
 use objc2::{define_class, msg_send, sel, AnyThread, DefinedClass};
 use objc2_foundation::{
-    ns_string, NSDistributedNotificationCenter, NSNotification, NSObject, NSObjectProtocol,
+    ns_string, NSDistributedNotificationCenter, NSNotification, NSNotificationSuspensionBehavior,
+    NSObject, NSObjectProtocol,
 };
 use tauri::{
     image::Image,
@@ -73,11 +74,12 @@ fn observe_unlock(app: AppHandle, paused: Arc<AtomicBool>) {
     let observer = UnlockObserver::new(app, paused);
     let name = ns_string!("com.apple.screenIsUnlocked");
     unsafe {
-        center.addObserver_selector_name_object(
+        center.addObserver_selector_name_object_suspensionBehavior(
             &observer,
             sel!(screenIsUnlocked:),
             Some(name),
             None,
+            NSNotificationSuspensionBehavior::DeliverImmediately,
         );
     }
     // 通知中心不持有观察者，注册后让它一直存活到进程结束。
