@@ -1,159 +1,162 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" role="img" aria-label="雪后静山与寒枝">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" role="img" aria-label="雪后静山与寒松">
   <defs>
     <linearGradient id="snow-sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#dfe7ed"/>
-      <stop offset=".5" stop-color="#e9eef1"/>
-      <stop offset=".85" stop-color="#ecebe2"/>
-      <stop offset="1" stop-color="#ece4d4"/>
+      <stop offset="0" stop-color="#dde6ec"/>
+      <stop offset=".55" stop-color="#e8edf0"/>
+      <stop offset=".9" stop-color="#eeeae0"/>
+      <stop offset="1" stop-color="#eee6d7"/>
     </linearGradient>
     <linearGradient id="snow-far" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#bccbd5"/>
-      <stop offset="1" stop-color="#e4eaec" stop-opacity=".4"/>
+      <stop offset="0" stop-color="#bac9d3"/>
+      <stop offset=".62" stop-color="#cfdae0"/>
+      <stop offset="1" stop-color="#e8ecec" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="snow-mid" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#93a9b6"/>
-      <stop offset=".8" stop-color="#c2d0d6"/>
-      <stop offset="1" stop-color="#e6eaeb"/>
+      <stop offset="0" stop-color="#8aa3b1"/>
+      <stop offset=".58" stop-color="#b4c5cd"/>
+      <stop offset="1" stop-color="#e5e9e9" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="snow-water" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#c9d7dd"/>
-      <stop offset=".6" stop-color="#dbe4e7"/>
-      <stop offset="1" stop-color="#e9e7de"/>
+    <linearGradient id="snow-lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c2d1d9"/>
+      <stop offset=".55" stop-color="#dbe5e8"/>
+      <stop offset="1" stop-color="#eee8da"/>
     </linearGradient>
     <linearGradient id="snow-fade" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#fff"/>
-      <stop offset=".8" stop-color="#fff"/>
+      <stop offset=".82" stop-color="#fff"/>
       <stop offset="1" stop-color="#000"/>
     </linearGradient>
     <mask id="snow-mask">
       <rect width="360" height="240" fill="url(#snow-fade)"/>
     </mask>
-    <filter id="snow-blur" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="3.5"/>
+    <filter id="snow-blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5"/>
     </filter>
     <filter id="snow-blur-sm" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="1.4"/>
+      <feGaussianBlur stdDeviation="1.6"/>
     </filter>
     <filter id="snow-grain" x="0" y="0" width="100%" height="100%">
       <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="21" result="n"/>
-      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .55  0 0 0 0 .6  0 0 0 0 .65  0 0 0 .055 0"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .55  0 0 0 0 .6  0 0 0 0 .65  0 0 0 .05 0"/>
     </filter>
   </defs>
 
   <g mask="url(#snow-mask)">
     <rect width="360" height="240" fill="url(#snow-sky)"/>
+    <!-- 淡淡日晕 -->
+    <circle cx="292" cy="52" r="34" fill="#f8f1dd" opacity=".4" filter="url(#snow-blur)"/>
 
-    <!-- 远山雪峰 -->
-    <path d="M-10 132 L24 96 L44 110 L68 78 L94 112 L112 100 L134 124 L158 104 L180 126 L210 88 L240 122 L264 106 L290 128 L316 98 L348 122 L372 114 L372 160 L-10 160 Z" fill="url(#snow-far)"/>
-    <g fill="#f7f9f8" opacity=".85">
-      <path d="M68 78 L82 98 Q74 95 68 100 Q60 94 52 96 Z"/>
-      <path d="M210 88 L226 110 Q216 104 208 110 Q200 102 192 106 Z"/>
-      <path d="M316 98 L332 116 Q324 111 317 116 Q309 109 301 112 Z"/>
-      <path d="M24 96 L36 110 Q30 106 24 111 Q18 106 13 108 Z"/>
+    <!-- 远山：连续不对称山脊，山脚渐隐入雾 -->
+    <path d="M-12 149
+             C 8 139, 22 134, 38 128
+             C 52 123, 58 112, 68 103
+             C 74 97, 78 95, 84 101
+             C 90 107, 94 112, 102 114
+             C 114 117, 124 121, 140 127
+             C 160 134, 178 136, 200 131
+             C 216 127, 228 118, 240 110
+             C 246 106, 250 104, 255 108
+             C 262 113, 268 119, 280 122
+             C 296 126, 312 128, 330 132
+             C 344 135, 356 139, 372 146
+             L 372 158 L -12 158 Z" fill="url(#snow-far)"/>
+    <!-- 远峰雪顶 -->
+    <path d="M68 103 C 74 97, 78 95, 84 101 C 88 105, 91 109, 96 112 C 88 111, 82 108, 78 111 C 74 106, 70 104, 63 108 Z" fill="#fbfcfb" opacity=".85"/>
+    <path d="M240 110 C 246 106, 250 104, 255 108 C 259 111, 262 115, 267 118 C 260 117, 254 115, 250 118 C 246 114, 242 112, 236 114 Z" fill="#fbfcfb" opacity=".8"/>
+
+    <!-- 中景雪岭 -->
+    <path d="M-12 171
+             C 14 163, 34 156, 56 150
+             C 70 146, 80 137, 92 131
+             C 99 128, 104 130, 110 137
+             C 120 148, 132 153, 152 154
+             C 174 155, 192 152, 210 145
+             C 224 140, 234 132, 242 125
+             C 248 120, 253 121, 260 128
+             C 270 139, 284 145, 302 148
+             C 322 151, 342 153, 372 156
+             L 372 178 L -12 178 Z" fill="url(#snow-mid)"/>
+    <!-- 中景雪帽与岩纹 -->
+    <path d="M92 131 C 99 128, 104 130, 110 137 C 114 141, 118 145, 124 148 C 116 147, 110 144, 104 147 C 99 142, 94 138, 87 138 Z" fill="#f7f9f8" opacity=".92"/>
+    <path d="M242 125 C 248 120, 253 121, 260 128 C 265 134, 270 138, 277 142 C 269 141, 262 138, 256 141 C 251 136, 246 132, 238 132 Z" fill="#f7f9f8" opacity=".9"/>
+    <g stroke="#526b78" stroke-width=".9" fill="none" opacity=".32" stroke-linecap="round">
+      <path d="M104 142 C 100 150, 96 158, 90 166"/>
+      <path d="M112 146 C 112 154, 114 160, 118 166"/>
+      <path d="M252 138 C 248 147, 246 156, 248 164"/>
+      <path d="M264 140 C 268 148, 272 154, 278 160"/>
+      <path d="M52 156 C 48 162, 44 168, 40 174"/>
+      <path d="M150 156 C 148 162, 148 168, 150 174"/>
     </g>
 
-    <!-- 中景雪丘 -->
-    <path d="M-12 154 Q30 132 76 144 Q112 122 152 142 Q190 128 228 146 Q272 130 312 148 Q340 140 372 152 L372 180 L-12 180 Z" fill="url(#snow-mid)"/>
-    <g fill="#f4f6f4" opacity=".72">
-      <path d="M-12 154 Q30 132 76 144 Q60 140 36 146 Q10 150 -12 160 Z"/>
-      <path d="M112 140 Q140 124 152 142 Q136 134 118 145 Z"/>
-      <path d="M272 144 Q296 132 312 148 Q292 139 274 150 Z"/>
-    </g>
+    <!-- 山脚雾带：把山体底部化开 -->
+    <ellipse cx="150" cy="167" rx="160" ry="15" fill="#f1f2ec" opacity=".85" filter="url(#snow-blur)"/>
+    <ellipse cx="328" cy="170" rx="84" ry="12" fill="#f1f2ec" opacity=".7" filter="url(#snow-blur)"/>
 
     <!-- 冰湖 -->
-    <path d="M-12 176 Q70 170 148 176 Q230 182 372 174 L372 240 L-12 240 Z" fill="url(#snow-water)"/>
-    <g stroke="#9fb4be" stroke-linecap="round" fill="none" opacity=".5">
-      <path d="M40 188 q20 -2 40 0" stroke-width="1"/>
-      <path d="M118 194 q24 -2 48 0" stroke-width=".9"/>
-      <path d="M236 188 q22 -2 44 0" stroke-width="1"/>
-      <path d="M294 200 q16 -2 32 0" stroke-width=".8"/>
-      <path d="M160 206 q18 -2 36 0" stroke-width=".8"/>
+    <path d="M-12 179 C 46 175, 104 178, 162 179 C 228 180, 292 176, 372 178 L 372 240 L -12 240 Z" fill="url(#snow-lake)"/>
+    <g stroke="#9fb4be" stroke-linecap="round" fill="none" opacity=".38">
+      <path d="M42 190 q18 -1.5 36 0" stroke-width=".9"/>
+      <path d="M126 196 q22 -1.5 44 0" stroke-width=".8"/>
+      <path d="M234 190 q20 -1.5 40 0" stroke-width=".9"/>
+      <path d="M296 201 q14 -1.5 28 0" stroke-width=".8"/>
+      <path d="M168 207 q16 -1.5 32 0" stroke-width=".8"/>
+      <path d="M70 205 q12 -1 24 0" stroke-width=".7"/>
     </g>
-    <!-- 湖心小亭 -->
+
+    <!-- 左前景雪松斜枝（唯一前景主体） -->
     <g>
-      <path d="M238 172 q22 -18 44 0 Z" fill="#f3f5f2"/>
-      <path d="M236 171 Q260 150 284 171 Q260 164 236 171 Z" fill="#9c5a4d"/>
-      <path d="M242 171 Q260 154 278 171" stroke="#7c4339" stroke-width="1" fill="none" opacity=".7"/>
-      <path d="M250 172 L250 182 L270 182 L270 172" stroke="#596a73" stroke-width="1.4" fill="none"/>
-      <path d="M260 172 L260 184" stroke="#596a73" stroke-width="1" />
-      <path d="M244 183 q16 4 32 0" stroke="#99aeb8" stroke-width=".9" fill="none" opacity=".6"/>
-      <path d="M232 171 Q260 148 288 171" stroke="#f6f7f5" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".9"/>
-    </g>
-
-    <!-- 左前景雪松枝 -->
-    <g>
-      <path d="M-8 52 Q40 60 78 80 Q98 92 114 108" stroke="#3a4f5a" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <path d="M48 68 Q70 54 94 52" stroke="#3a4f5a" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-      <path d="M10 58 Q30 46 52 44" stroke="#3a4f5a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-      <!-- 松针簇 -->
-      <g stroke="#35505c" stroke-width="1.5" stroke-linecap="round" fill="none">
-        <path d="M114 108 L128 98 M114 108 L131 103 M114 108 L129 111 M114 108 L124 118 M114 108 L113 121 M114 108 L103 117"/>
-        <path d="M94 52 L106 43 M94 52 L110 47 M94 52 L108 55 M94 52 L104 62 M94 52 L96 64 M94 52 L84 59"/>
-        <path d="M52 44 L62 35 M52 44 L66 39 M52 44 L65 47 M52 44 L60 54 M52 44 L51 56 M52 44 L42 52"/>
-        <path d="M78 80 L91 72 M78 80 L95 77 M78 80 L93 85 M78 80 L87 92 M78 80 L76 95 M78 80 L67 90"/>
-        <path d="M34 64 L47 57 M34 64 L51 62 M34 64 L49 69 M34 64 L43 76 M34 64 L31 78 M34 64 L23 72"/>
+      <path d="M-12 46
+               C 18 51, 46 58, 72 69
+               C 90 77, 104 87, 116 99
+               C 118 101, 116 104, 112 103
+               C 94 94, 74 84, 50 76
+               C 30 69, 8 65, -12 63 Z" fill="#324a56"/>
+      <path d="M50 70 C 66 58, 86 52, 106 52 C 108 52, 109 54, 106 55 C 88 57, 70 63, 58 75 Z" fill="#324a56"/>
+      <path d="M12 57 C 28 46, 46 41, 62 40 C 64 40, 65 42, 62 43 C 46 46, 30 52, 20 62 Z" fill="#324a56"/>
+      <!-- 细枝 -->
+      <path d="M78 73 C 88 84, 98 94, 110 104" stroke="#3a515c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M58 77 C 56 90, 58 102, 64 113" stroke="#3a515c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M100 54 C 108 46, 118 42, 128 42" stroke="#3a515c" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+      <!-- 松针簇：从枝梢散开的细针 -->
+      <g stroke="#2f4954" stroke-width="1.05" stroke-linecap="round" fill="none">
+        <path d="M112 102 q10 -11 22 -14 M112 102 q11 -7 23 -7 M112 102 q10 -2 22 1 M112 102 q8 4 18 10 M112 102 q3 8 8 15 M112 102 q-4 8 -10 14 M112 102 q-8 4 -15 7"/>
+        <path d="M64 113 q9 -11 19 -15 M64 113 q10 -7 21 -8 M64 113 q10 -2 20 2 M64 113 q7 5 15 12 M64 113 q2 8 4 15 M64 113 q-5 7 -11 12 M64 113 q-8 3 -15 5"/>
+        <path d="M128 42 q8 -9 18 -12 M128 42 q9 -5 19 -5 M128 42 q9 -1 18 3 M128 42 q6 5 13 11 M128 42 q1 7 1 14 M128 42 q-6 6 -13 9 M128 42 q-9 2 -16 2"/>
+        <path d="M84 78 q8 -10 18 -13 M84 78 q9 -6 19 -6 M84 78 q9 -1 18 3 M84 78 q6 5 13 12 M84 78 q1 7 1 14 M84 78 q-6 6 -13 9 M84 78 q-9 2 -16 2"/>
+        <path d="M34 56 q8 -9 18 -12 M34 56 q9 -5 19 -5 M34 56 q9 -1 18 3 M34 56 q6 5 13 11 M34 56 q1 7 1 14 M34 56 q-6 6 -13 9 M34 56 q-9 2 -16 2"/>
+        <path d="M6 55 q7 -8 15 -10 M6 55 q8 -4 16 -4 M6 55 q8 0 15 4 M6 55 q4 5 10 10 M6 55 q0 6 -1 12"/>
       </g>
-      <!-- 枝上积雪 -->
-      <g fill="#fbfcfb" opacity=".95">
-        <path d="M-8 46 Q40 54 78 74 Q96 84 111 99 Q96 90 76 81 Q38 63 -8 58 Z"/>
-        <path d="M48 62 Q70 48 93 46 Q72 53 52 68 Z"/>
-        <path d="M10 52 Q30 40 51 38 Q32 45 14 57 Z"/>
-        <ellipse cx="94" cy="45" rx="7" ry="2.6" transform="rotate(20 94 45)"/>
-        <ellipse cx="52" cy="37" rx="6" ry="2.3" transform="rotate(15 52 37)"/>
-        <ellipse cx="78" cy="73" rx="8" ry="2.8" transform="rotate(28 78 73)"/>
-        <ellipse cx="34" cy="57" rx="5" ry="2" transform="rotate(20 34 57)"/>
-        <ellipse cx="114" cy="101" rx="8" ry="2.8" transform="rotate(38 114 101)"/>
+      <!-- 枝上积雪：沿枝脊的柔软雪线 -->
+      <g fill="#fbfcfb" opacity=".96">
+        <path d="M-12 42 C 18 47, 46 54, 72 65 C 88 72, 102 82, 113 94 C 100 86, 84 78, 68 72 C 44 63, 16 57, -12 55 Z"/>
+        <path d="M50 66 C 66 54, 86 48, 105 48 C 87 52, 70 58, 56 70 Z"/>
+        <path d="M12 53 C 28 42, 46 37, 61 36 C 46 40, 30 47, 18 57 Z"/>
+        <ellipse cx="110" cy="96" rx="8" ry="2.4" transform="rotate(34 110 96)"/>
+        <ellipse cx="100" cy="49" rx="7" ry="2.2" transform="rotate(14 100 49)"/>
+        <ellipse cx="54" cy="36" rx="6" ry="2" transform="rotate(12 54 36)"/>
       </g>
     </g>
 
-    <!-- 右下红梅小景 -->
-    <g>
-      <path d="M330 222 Q318 190 304 172 Q294 160 282 154" stroke="#4a3f3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <path d="M318 196 Q304 192 292 184" stroke="#4a3f3a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-      <g fill="#b44d43">
-        <circle cx="282" cy="154" r="2.6"/>
-        <circle cx="288" cy="160" r="2"/>
-        <circle cx="292" cy="184" r="2.4"/>
-        <circle cx="298" cy="180" r="1.8"/>
-        <circle cx="304" cy="172" r="2.2"/>
-        <circle cx="310" cy="192" r="2"/>
-        <circle cx="324" cy="206" r="1.8"/>
-      </g>
-      <g fill="#f6d8d0">
-        <circle cx="283" cy="155" r=".9"/>
-        <circle cx="293" cy="185" r=".8"/>
-        <circle cx="305" cy="173" r=".8"/>
-      </g>
-      <g fill="#fbfcfb" opacity=".9">
-        <path d="M278 151 q5 -4 10 0 q-5 2 -10 0 Z"/>
-        <path d="M288 181 q5 -4 10 0 q-5 2 -10 0 Z"/>
-      </g>
+    <!-- 稀疏飘雪：大小与明暗不一 -->
+    <g fill="#fcfdfd">
+      <circle cx="42" cy="30" r="1.5" opacity=".75"/>
+      <circle cx="78" cy="88" r="1" opacity=".55"/>
+      <circle cx="118" cy="58" r="1.2" opacity=".6"/>
+      <circle cx="150" cy="34" r="1.6" opacity=".7"/>
+      <circle cx="172" cy="96" r="1.1" opacity=".5"/>
+      <circle cx="206" cy="50" r="1.4" opacity=".62"/>
+      <circle cx="238" cy="102" r="1.2" opacity=".5"/>
+      <circle cx="264" cy="34" r="1.7" opacity=".68"/>
+      <circle cx="296" cy="74" r="1" opacity=".48"/>
+      <circle cx="324" cy="42" r="1.5" opacity=".62"/>
+      <circle cx="348" cy="92" r="1.2" opacity=".5"/>
+      <circle cx="192" cy="130" r="1.1" opacity=".45"/>
+      <circle cx="282" cy="128" r="1.3" opacity=".42"/>
+      <circle cx="96" cy="140" r="1" opacity=".38"/>
+      <circle cx="318" cy="150" r="1.2" opacity=".35"/>
+      <circle cx="166" cy="168" r=".9" opacity=".3"/>
     </g>
 
-    <!-- 飘雪 -->
-    <g fill="#fbfdfd">
-      <circle cx="32" cy="34" r="1.7" opacity=".85"/>
-      <circle cx="66" cy="104" r="1.3" opacity=".7"/>
-      <circle cx="92" cy="48" r="1.1" opacity=".65"/>
-      <circle cx="126" cy="70" r="1.6" opacity=".8"/>
-      <circle cx="150" cy="30" r="1.2" opacity=".6"/>
-      <circle cx="174" cy="96" r="1.9" opacity=".75"/>
-      <circle cx="206" cy="56" r="1.3" opacity=".7"/>
-      <circle cx="232" cy="110" r="1.5" opacity=".65"/>
-      <circle cx="262" cy="40" r="1.7" opacity=".8"/>
-      <circle cx="290" cy="72" r="1.2" opacity=".6"/>
-      <circle cx="318" cy="44" r="1.8" opacity=".8"/>
-      <circle cx="344" cy="88" r="1.3" opacity=".65"/>
-      <circle cx="48" cy="132" r="1.4" opacity=".6"/>
-      <circle cx="142" cy="128" r="1.2" opacity=".55"/>
-      <circle cx="212" cy="140" r="1.5" opacity=".6"/>
-      <circle cx="288" cy="122" r="1.3" opacity=".55"/>
-      <circle cx="334" cy="142" r="1.4" opacity=".55"/>
-      <circle cx="76" cy="164" r="1.1" opacity=".45"/>
-      <circle cx="192" cy="168" r="1.2" opacity=".45"/>
-      <circle cx="312" cy="166" r="1.1" opacity=".4"/>
-    </g>
-
-    <rect width="360" height="240" filter="url(#snow-grain)" opacity=".8"/>
+    <rect width="360" height="240" filter="url(#snow-grain)" opacity=".72"/>
   </g>
 </svg>

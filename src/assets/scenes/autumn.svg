@@ -1,149 +1,195 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" role="img" aria-label="秋日红叶与远湖">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" role="img" aria-label="秋日红枫与远湖">
   <defs>
     <linearGradient id="autumn-sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f0e3cb"/>
-      <stop offset=".55" stop-color="#ede1c9"/>
-      <stop offset="1" stop-color="#ece1cc"/>
+      <stop offset="0" stop-color="#f1e5cd"/>
+      <stop offset=".55" stop-color="#eee2cb"/>
+      <stop offset="1" stop-color="#ede2cd"/>
     </linearGradient>
     <linearGradient id="autumn-far" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#b3a88e"/>
-      <stop offset="1" stop-color="#d9d1b8" stop-opacity=".3"/>
+      <stop offset="0" stop-color="#b1a68d"/>
+      <stop offset=".55" stop-color="#c9c0a4"/>
+      <stop offset="1" stop-color="#e8dfc8" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="autumn-mid" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#8a8872"/>
-      <stop offset="1" stop-color="#b9b192"/>
+      <stop offset="0" stop-color="#8c8a73"/>
+      <stop offset=".58" stop-color="#aaa68a"/>
+      <stop offset="1" stop-color="#dbd3b8" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="autumn-lake" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#c6c6ae"/>
-      <stop offset=".6" stop-color="#b4b8a4"/>
-      <stop offset="1" stop-color="#c9c3a8"/>
+      <stop offset="0" stop-color="#c5c5ad"/>
+      <stop offset=".55" stop-color="#b7baa5"/>
+      <stop offset="1" stop-color="#ccc4a8"/>
     </linearGradient>
     <linearGradient id="autumn-fade" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#fff"/>
-      <stop offset=".8" stop-color="#fff"/>
+      <stop offset=".82" stop-color="#fff"/>
       <stop offset="1" stop-color="#000"/>
     </linearGradient>
     <mask id="autumn-mask">
       <rect width="360" height="240" fill="url(#autumn-fade)"/>
     </mask>
-    <filter id="autumn-blur" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="3.6"/>
+    <filter id="autumn-blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5"/>
     </filter>
     <filter id="autumn-blur-sm" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="1.3"/>
+      <feGaussianBlur stdDeviation="1.4"/>
     </filter>
     <filter id="autumn-grain" x="0" y="0" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="71" result="n"/>
-      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .5  0 0 0 0 .4  0 0 0 0 .3  0 0 0 .055 0"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".88" numOctaves="2" seed="71" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .5  0 0 0 0 .4  0 0 0 0 .3  0 0 0 .052 0"/>
     </filter>
-    <g id="maple-leaf">
-      <path d="M0 7 C-2 4 -6 4 -9 5 L-6 1 L-10 -3 L-4 -2 L-3 -8 L0 -4 L3 -8 L4 -2 L10 -3 L6 1 L9 5 C6 4 2 4 0 7 Z"/>
-      <path d="M0 7 L0 13" stroke-width=".9" fill="none" stroke="currentColor"/>
+    <g id="maple-a">
+      <path d="M0 7 C -2 4, -6 4, -9 5 L -6 1 L -10 -3 L -4 -2 L -3 -8 L 0 -4 L 3 -8 L 4 -2 L 10 -3 L 6 1 L 9 5 C 6 4, 2 4, 0 7 Z"/>
+      <path d="M0 7 Q 1 10, 0 13" stroke-width=".8" fill="none" stroke="currentColor"/>
+    </g>
+    <g id="maple-b">
+      <path d="M0 6 C -3 4, -5 3, -8 4 L -5 0 L -8 -4 L -3 -2 L -2 -7 L 1 -3 L 5 -6 L 5 -1 L 9 -2 L 6 2 L 8 5 C 5 4, 2 5, 0 6 Z"/>
+      <path d="M0 6 Q -1 9, 0 12" stroke-width=".7" fill="none" stroke="currentColor"/>
     </g>
   </defs>
 
   <g mask="url(#autumn-mask)">
     <rect width="360" height="240" fill="url(#autumn-sky)"/>
     <!-- 淡云 -->
-    <g fill="#f8efdc" opacity=".6" filter="url(#autumn-blur-sm)">
-      <path d="M180 44 Q216 38 252 44 Q276 48 294 45 Q262 53 226 51 Q200 51 180 44 Z"/>
-      <path d="M64 80 Q94 74 124 80 Q140 83 154 81 Q128 88 98 86 Q78 86 64 80 Z"/>
+    <g fill="#faf1df" opacity=".55" filter="url(#autumn-blur-sm)">
+      <path d="M188 44 C 222 37, 258 39, 286 47 C 258 51, 218 50, 188 44 Z"/>
+      <path d="M64 80 C 88 75, 114 76, 134 82 C 112 86, 88 85, 64 80 Z"/>
     </g>
 
-    <!-- 远山 -->
-    <path d="M-10 142 Q28 114 62 126 Q94 104 128 124 Q160 112 190 130 Q226 108 262 126 Q296 112 332 130 Q350 124 372 132 L372 166 L-10 166 Z" fill="url(#autumn-far)"/>
-    <path d="M160 146 Q196 126 232 140 Q264 128 298 142 Q334 132 372 146 L372 172 L156 172 Z" fill="url(#autumn-mid)" opacity=".85"/>
+    <!-- 远山：连续不对称山脊，山脚渐隐入雾 -->
+    <path d="M-12 150
+             C 12 144, 28 141, 44 137
+             C 58 133, 70 126, 84 121
+             C 92 118, 97 120, 102 127
+             C 110 137, 122 143, 140 145
+             C 160 147, 180 145, 200 140
+             C 214 136, 226 130, 238 122
+             C 246 116, 252 112, 258 114
+             C 264 116, 268 122, 274 130
+             C 284 142, 300 147, 322 149
+             C 340 151, 356 154, 372 159
+             L 372 174 L -12 174 Z" fill="url(#autumn-far)"/>
+    <!-- 稍近一重山影 -->
+    <path d="M-12 164
+             C 24 158, 54 157, 86 160
+             C 118 163, 146 162, 176 157
+             C 202 153, 226 145, 252 141
+             C 272 138, 292 142, 316 149
+             C 336 154, 354 157, 372 161
+             L 372 178 L -12 178 Z" fill="url(#autumn-mid)" opacity=".9"/>
+    <!-- 山间薄雾 -->
+    <ellipse cx="170" cy="166" rx="160" ry="12" fill="#f5eedb" opacity=".78" filter="url(#autumn-blur)"/>
 
     <!-- 秋湖 -->
-    <path d="M-12 164 Q70 158 150 164 Q240 170 372 162 L372 206 Q252 212 140 204 Q56 198 -12 206 Z" fill="url(#autumn-lake)"/>
-    <g stroke="#efe9d6" stroke-linecap="round" fill="none" opacity=".6">
-      <path d="M28 176 q22 -2 44 0" stroke-width="1"/>
-      <path d="M102 184 q28 -2 56 0" stroke-width="1.1"/>
-      <path d="M208 176 q24 -2 48 0" stroke-width="1"/>
-      <path d="M286 186 q18 -2 36 0" stroke-width=".9"/>
-      <path d="M144 194 q24 -2 48 0" stroke-width=".9"/>
+    <path d="M-12 176
+             C 54 172, 112 174, 170 176
+             C 236 178, 300 174, 372 177
+             L 372 206
+             C 296 210, 220 210, 152 205
+             C 94 201, 42 196, -12 200 Z" fill="url(#autumn-lake)" opacity=".85"/>
+    <g stroke="#f1ebd9" stroke-linecap="round" fill="none" opacity=".55">
+      <path d="M40 185 q20 -1.6 40 0" stroke-width=".85"/>
+      <path d="M132 192 q26 -1.6 52 0" stroke-width=".95"/>
+      <path d="M244 186 q20 -1.6 40 0" stroke-width=".85"/>
+      <path d="M300 197 q16 -1.4 32 0" stroke-width=".8"/>
+      <path d="M170 203 q18 -1.4 36 0" stroke-width=".8"/>
     </g>
-    <g stroke="#999e88" stroke-linecap="round" fill="none" opacity=".4">
-      <path d="M58 190 q20 -2 40 0" stroke-width=".9"/>
-      <path d="M240 194 q18 -2 36 0" stroke-width=".9"/>
-    </g>
-
-    <!-- 近岸草坡 -->
-    <path d="M-12 200 Q46 188 102 200 Q130 206 152 202 L152 218 Q78 222 22 216 L-12 218 Z" fill="#a89c78" opacity=".85"/>
-    <path d="M372 198 Q320 188 278 200 Q304 214 372 218 Z" fill="#9b8f6e" opacity=".8"/>
-
-    <!-- 水面落叶 -->
-    <g fill="#c96a3c" opacity=".8">
-      <ellipse cx="176" cy="184" rx="4" ry="1.7" transform="rotate(-12 176 184)"/>
-      <ellipse cx="252" cy="178" rx="3.4" ry="1.5" transform="rotate(18 252 178)"/>
-      <ellipse cx="96" cy="196" rx="3.2" ry="1.4" transform="rotate(8 96 196)"/>
-      <ellipse cx="316" cy="196" rx="3.6" ry="1.5" transform="rotate(-18 316 196)"/>
+    <g stroke="#9ba189" stroke-linecap="round" fill="none" opacity=".32">
+      <path d="M74 197 q18 -1.4 36 0" stroke-width=".75"/>
+      <path d="M272 203 q16 -1.4 32 0" stroke-width=".7"/>
     </g>
 
-    <!-- 枫树枝干（左上伸出） -->
+    <!-- 湖面落叶 -->
+    <g fill="#c4683a" opacity=".78">
+      <path d="M196 188 C 199 186, 203 186, 205 188 C 202 190, 198 190, 196 188 Z"/>
+      <path d="M264 194 C 267 192, 271 192, 273 194 C 270 196, 266 196, 264 194 Z"/>
+      <path d="M96 198 C 99 196, 102 196, 104 198 C 101 200, 98 200, 96 198 Z"/>
+    </g>
+
+    <!-- 近岸浅坡渐隐 -->
+    <path d="M-12 205 C 42 198, 86 200, 126 206 C 96 213, 44 218, -12 219 Z" fill="#a79a76" opacity=".58"/>
+    <path d="M372 204 C 326 199, 290 201, 258 208 C 294 215, 336 218, 372 219 Z" fill="#9c9070" opacity=".5"/>
+
+    <!-- 主枝：从左上斜出，由粗到细、带转折 -->
     <g>
-      <path d="M-10 42 Q36 48 78 68 Q118 86 158 102 Q186 112 212 124" stroke="#4a3128" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M64 62 Q96 44 132 40" stroke="#4a3128" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M112 84 Q146 88 176 78" stroke="#4a3128" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-      <path d="M158 102 Q180 122 204 136" stroke="#4a3128" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <path d="M28 46 Q54 26 86 22" stroke="#4a3128" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-      <path d="M176 78 Q192 66 208 62" stroke="#5a3d30" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-      <path d="M132 40 Q144 24 162 18" stroke="#5a3d30" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <path d="M18 44 Q44 48 68 58" stroke="#7a5a45" stroke-width=".9" fill="none" opacity=".5"/>
+      <path d="M-12 36
+               C 18 40, 46 48, 72 60
+               C 90 68, 104 80, 118 92
+               C 128 100, 140 108, 154 114
+               C 158 116, 157 120, 151 118
+               C 136 112, 120 104, 106 96
+               C 90 86, 72 78, 52 72
+               C 30 66, 8 64, -12 64 Z" fill="#3f2d26"/>
+      <path d="M56 56
+               C 78 46, 100 38, 124 32
+               C 130 30, 132 34, 126 36
+               C 104 42, 82 50, 64 61 Z" fill="#49342b"/>
+      <path d="M110 86
+               C 132 82, 154 78, 176 78
+               C 180 78, 181 81, 177 82
+               C 156 84, 136 88, 118 92 Z" fill="#49342b"/>
+      <path d="M144 108
+               C 160 118, 174 130, 184 144
+               C 186 147, 183 149, 180 146
+               C 170 134, 158 124, 142 114 Z" fill="#49342b"/>
+      <path d="M100 42
+               C 108 32, 118 24, 132 18
+               C 136 16, 138 19, 134 22
+               C 122 28, 112 36, 106 46 Z" fill="#49342b"/>
+      <path d="M154 114
+               C 166 114, 180 116, 192 122
+               C 195 123, 194 126, 190 125
+               C 178 120, 166 118, 154 118 Z" fill="#4c362c"/>
+      <path d="M70 62 C 62 72, 56 82, 52 94" stroke="#4c362c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M178 80 C 192 74, 206 70, 220 68" stroke="#4c362c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <!-- 细枝 -->
+      <path d="M132 18 C 142 16, 152 16, 162 18" stroke="#5a4034" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M184 144 C 196 144, 208 146, 218 150" stroke="#5a4034" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <path d="M192 122 C 204 126, 214 132, 222 140" stroke="#5a4034" stroke-width="1" fill="none" stroke-linecap="round"/>
+      <!-- 枝干纹理 -->
+      <path d="M-6 39 C 22 43, 48 51, 72 62" stroke="#7a5a47" stroke-width=".7" fill="none" opacity=".55"/>
+      <path d="M60 55 C 80 45, 102 37, 122 32" stroke="#7a5a47" stroke-width=".6" fill="none" opacity=".45"/>
     </g>
 
-    <!-- 枫叶簇 -->
+    <!-- 枫叶：疏密有致，颜色与朝向错落 -->
     <g>
-      <g fill="#c24f32" color="#7a3423">
-        <use href="#maple-leaf" transform="translate(86 22) rotate(-20) scale(1.25)"/>
-        <use href="#maple-leaf" transform="translate(132 40) rotate(15) scale(1.15)"/>
-        <use href="#maple-leaf" transform="translate(162 18) rotate(-35) scale(1.1)"/>
-        <use href="#maple-leaf" transform="translate(78 68) rotate(40) scale(1.1)"/>
-        <use href="#maple-leaf" transform="translate(158 102) rotate(20) scale(1.05)"/>
-        <use href="#maple-leaf" transform="translate(204 136) rotate(65) scale(1)"/>
+      <g fill="#c04d31" color="#7a3423">
+        <use href="#maple-a" transform="translate(132 18) rotate(-24) scale(1.15)"/>
+        <use href="#maple-a" transform="translate(220 68) rotate(28) scale(1.05)"/>
+        <use href="#maple-a" transform="translate(184 144) rotate(55) scale(1.05)"/>
+        <use href="#maple-b" transform="translate(52 94) rotate(-12) scale(1.0)"/>
       </g>
       <g fill="#dc7f3f" color="#8c4a25">
-        <use href="#maple-leaf" transform="translate(52 50) rotate(10) scale(1.15)"/>
-        <use href="#maple-leaf" transform="translate(112 84) rotate(-15) scale(1.2)"/>
-        <use href="#maple-leaf" transform="translate(176 78) rotate(25) scale(1.1)"/>
-        <use href="#maple-leaf" transform="translate(212 124) rotate(-10) scale(1.05)"/>
-        <use href="#maple-leaf" transform="translate(144 72) rotate(50) scale(0.95)"/>
+        <use href="#maple-a" transform="translate(100 40) rotate(14) scale(1.1)"/>
+        <use href="#maple-b" transform="translate(176 78) rotate(-18) scale(1.1)"/>
+        <use href="#maple-a" transform="translate(154 114) rotate(18) scale(1.0)"/>
+        <use href="#maple-b" transform="translate(218 150) rotate(64) scale(.95)"/>
+        <use href="#maple-a" transform="translate(72 62) rotate(-32) scale(.95)"/>
       </g>
       <g fill="#e5b45a" color="#a9813a">
-        <use href="#maple-leaf" transform="translate(28 46) rotate(-30) scale(1)"/>
-        <use href="#maple-leaf" transform="translate(96 44) rotate(30) scale(1)"/>
-        <use href="#maple-leaf" transform="translate(190 96) rotate(70) scale(0.95)"/>
-        <use href="#maple-leaf" transform="translate(128 62) rotate(-50) scale(0.9)"/>
-        <use href="#maple-leaf" transform="translate(44 26) rotate(15) scale(0.9)"/>
+        <use href="#maple-b" transform="translate(162 18) rotate(20) scale(.96)"/>
+        <use href="#maple-a" transform="translate(192 122) rotate(70) scale(.92)"/>
+        <use href="#maple-b" transform="translate(28 42) rotate(-36) scale(.95)"/>
+        <use href="#maple-a" transform="translate(126 34) rotate(40) scale(.82)"/>
+        <use href="#maple-b" transform="translate(222 140) rotate(8) scale(.88)"/>
       </g>
       <g fill="#a13c2b" color="#6c261a">
-        <use href="#maple-leaf" transform="translate(68 36) rotate(-5) scale(1)"/>
-        <use href="#maple-leaf" transform="translate(152 50) rotate(35) scale(0.95)"/>
-        <use href="#maple-leaf" transform="translate(186 128) rotate(15) scale(0.9)"/>
+        <use href="#maple-b" transform="translate(84 50) rotate(6) scale(1.0)"/>
+        <use href="#maple-a" transform="translate(146 96) rotate(-10) scale(.9)"/>
+        <use href="#maple-b" transform="translate(64 78) rotate(46) scale(.85)"/>
       </g>
     </g>
 
-    <!-- 飘落枫叶 -->
-    <g fill="#cc6637">
-      <use href="#maple-leaf" transform="translate(248 86) rotate(40) scale(0.55)"/>
-      <use href="#maple-leaf" transform="translate(300 118) rotate(-25) scale(0.5)"/>
-      <use href="#maple-leaf" transform="translate(232 152) rotate(70) scale(0.5)"/>
-      <use href="#maple-leaf" transform="translate(330 88) rotate(10) scale(0.45)"/>
-      <use href="#maple-leaf" transform="translate(276 162) rotate(-40) scale(0.45)"/>
-    </g>
-
-    <!-- 前景岩石与草 -->
+    <!-- 飘落枫叶：五片，远近大小不一 -->
     <g>
-      <path d="M18 214 Q34 202 54 208 Q68 210 78 216 L78 222 L14 222 Z" fill="#7d7662"/>
-      <path d="M24 212 Q38 204 52 210" stroke="#b3a889" stroke-width="1" fill="none" opacity=".7"/>
-      <g stroke="#7a6f4e" stroke-width="1.1" fill="none" stroke-linecap="round">
-        <path d="M300 216 Q304 202 298 192"/>
-        <path d="M312 218 Q318 204 318 194"/>
-        <path d="M326 218 Q328 206 336 198"/>
-        <path d="M4 218 Q8 206 4 198"/>
-      </g>
+      <use href="#maple-b" transform="translate(246 96) rotate(34) scale(.62)" fill="#cd6638"/>
+      <use href="#maple-b" transform="translate(292 112) rotate(-22) scale(.55)" fill="#d98a45"/>
+      <use href="#maple-a" transform="translate(266 160) rotate(68) scale(.52)" fill="#c25a34"/>
+      <use href="#maple-b" transform="translate(330 82) rotate(12) scale(.45)" fill="#e0a44f"/>
+      <use href="#maple-b" transform="translate(312 180) rotate(-36) scale(.42)" fill="#c8733c"/>
+      <use href="#maple-b" transform="translate(42 140) rotate(50) scale(.5)" fill="#cf743f"/>
     </g>
 
-    <rect width="360" height="240" filter="url(#autumn-grain)" opacity=".8"/>
+    <rect width="360" height="240" filter="url(#autumn-grain)" opacity=".72"/>
   </g>
 </svg>

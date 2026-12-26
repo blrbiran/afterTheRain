@@ -1,152 +1,169 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" role="img" aria-label="风吹原野与孤树">
   <defs>
     <linearGradient id="field-sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#d3e0dd"/>
+      <stop offset="0" stop-color="#d5e2df"/>
       <stop offset=".55" stop-color="#e4e9dc"/>
       <stop offset="1" stop-color="#eee9d6"/>
     </linearGradient>
     <linearGradient id="field-far" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#9fb29d"/>
-      <stop offset="1" stop-color="#cbd2b8" stop-opacity=".4"/>
+      <stop offset="0" stop-color="#a0b39e"/>
+      <stop offset=".58" stop-color="#bdc9ae"/>
+      <stop offset="1" stop-color="#e9e5d5" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="field-mid" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#93aa7a"/>
-      <stop offset="1" stop-color="#bcc48b"/>
+      <stop offset="0" stop-color="#97ac7e"/>
+      <stop offset=".6" stop-color="#b3be86"/>
+      <stop offset="1" stop-color="#d5d5a8" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="field-near" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#bdbe7d"/>
-      <stop offset=".55" stop-color="#9aa868"/>
-      <stop offset="1" stop-color="#7e9460"/>
+      <stop offset="0" stop-color="#b7bb7e"/>
+      <stop offset=".55" stop-color="#98a66a"/>
+      <stop offset="1" stop-color="#7f925e"/>
     </linearGradient>
     <linearGradient id="field-fade" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#fff"/>
-      <stop offset=".8" stop-color="#fff"/>
+      <stop offset=".82" stop-color="#fff"/>
       <stop offset="1" stop-color="#000"/>
     </linearGradient>
     <mask id="field-mask">
       <rect width="360" height="240" fill="url(#field-fade)"/>
     </mask>
-    <filter id="field-blur" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="4"/>
+    <filter id="field-blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6"/>
     </filter>
     <filter id="field-blur-sm" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="1.3"/>
+      <feGaussianBlur stdDeviation="1.6"/>
     </filter>
     <filter id="field-grain" x="0" y="0" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="91" result="n"/>
-      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .4  0 0 0 0 .45  0 0 0 0 .3  0 0 0 .055 0"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".88" numOctaves="2" seed="91" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .4  0 0 0 0 .45  0 0 0 0 .3  0 0 0 .05 0"/>
     </filter>
   </defs>
 
   <g mask="url(#field-mask)">
     <rect width="360" height="240" fill="url(#field-sky)"/>
 
-    <!-- 云 -->
-    <g fill="#f8f4e6" opacity=".8" filter="url(#field-blur-sm)">
-      <path d="M28 48 Q56 34 88 44 Q110 38 126 50 Q144 48 152 58 Q112 62 76 58 Q48 58 28 48 Z"/>
-      <path d="M196 38 Q228 26 260 38 Q284 32 302 44 Q320 44 328 54 Q288 58 248 54 Q218 54 196 38 Z"/>
-      <path d="M244 76 Q272 68 300 76 Q318 80 332 78 Q306 86 278 84 Q258 84 244 76 Z" opacity=".55"/>
+    <!-- 大块柔云 -->
+    <g fill="#f8f4e6" opacity=".75" filter="url(#field-blur-sm)">
+      <path d="M40 54 C 62 40, 94 42, 118 52 C 138 46, 160 52, 170 62 C 136 68, 92 66, 62 62 C 48 60, 42 58, 40 54 Z"/>
+      <path d="M216 40 C 244 30, 278 33, 300 44 C 320 42, 336 50, 344 58 C 312 64, 272 62, 242 56 C 228 53, 218 47, 216 40 Z" opacity=".88"/>
     </g>
 
-    <!-- 远山 -->
-    <path d="M-10 124 Q28 102 64 114 Q96 96 128 112 Q160 102 190 118 Q224 98 258 114 Q292 102 324 116 Q348 108 372 118 L372 148 L-10 148 Z" fill="url(#field-far)"/>
-    <path d="M-10 136 Q50 116 98 130 Q150 116 200 132 Q256 118 304 132 Q340 124 372 134 L372 158 L-10 158 Z" fill="#b5c29f" opacity=".8"/>
-
-    <!-- 远坡上的小村舍 -->
-    <g>
-      <path d="M96 124 l16 0 l0 8 l-16 0 Z" fill="#d6cbb0"/>
-      <path d="M92 124 l12 -8 l12 8 Z" fill="#7f6655"/>
-      <path d="M102 128 l4 0 l0 4 l-4 0 Z" fill="#6d5a4a"/>
-      <path d="M120 122 l10 0 l0 6 l-10 0 Z" fill="#cfc5ad" opacity=".9"/>
-      <path d="M117 122 l8 -5 l8 5 Z" fill="#8a705d" opacity=".9"/>
-    </g>
-
-    <!-- 中景草坡 -->
-    <path d="M-10 148 Q60 134 118 146 Q176 156 238 142 Q292 132 372 148 L372 178 L-10 178 Z" fill="url(#field-mid)"/>
-
-    <!-- 孤树 -->
-    <g>
-      <path d="M286 168 Q283 150 279 138 Q275 124 265 112 M279 138 Q289 125 300 117 M276 126 Q268 112 258 104" stroke="#4e4b3a" stroke-width="3.6" fill="none" stroke-linecap="round"/>
-      <path d="M279 132 Q284 116 282 102" stroke="#4e4b3a" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <path d="M286 160 Q296 162 302 170 Q294 170 286 168 Z" fill="#6d7d50" opacity=".35"/>
-      <!-- 树冠被风吹向右 -->
-      <path d="M242 106 Q244 88 260 82 Q266 70 282 72 Q292 62 306 68 Q322 62 330 78 Q340 84 334 98 Q338 110 324 114 Q314 122 298 118 Q284 122 270 116 Q252 120 242 106 Z" fill="#6f8857"/>
-      <path d="M246 102 Q250 86 264 82 Q272 72 286 76 Q280 86 278 94 Q264 94 254 108 Z" fill="#8aa268" opacity=".85"/>
-      <path d="M276 110 Q282 98 298 96 Q308 86 322 90 Q328 98 326 106 Q312 112 298 112 Q286 118 276 110 Z" fill="#8aa268" opacity=".6"/>
-      <path d="M268 112 Q282 118 296 114 Q310 120 322 112 Q314 122 298 119 Q282 124 268 118 Z" fill="#5d7549" opacity=".75"/>
-      <g fill="#7c9560" opacity=".8">
-        <path d="M302 78 Q314 72 324 80 Q330 86 328 92 Q316 86 302 78 Z"/>
-        <path d="M254 94 Q262 88 272 92 Q270 100 258 100 Z"/>
-      </g>
-      <g stroke="#6f8857" stroke-width="1" fill="none" opacity=".8" stroke-linecap="round">
-        <path d="M334 94 q6 -3 9 -8"/>
-        <path d="M334 104 q7 -1 11 3"/>
-        <path d="M240 98 q-5 0 -8 -4"/>
-      </g>
-    </g>
+    <!-- 远山：连续不对称低脊，山脚渐隐 -->
+    <path d="M-12 138
+             C 14 134, 34 131, 54 127
+             C 72 123, 86 115, 100 107
+             C 108 102, 114 104, 122 110
+             C 134 120, 148 126, 168 129
+             C 190 132, 212 131, 234 126
+             C 252 122, 268 116, 282 110
+             C 288 107, 294 109, 300 115
+             C 310 124, 324 130, 342 133
+             C 354 135, 364 137, 372 141
+             L 372 156 L -12 156 Z" fill="url(#field-far)"/>
+    <!-- 中景草坡：一条连绵的弧坡 -->
+    <path d="M-12 160
+             C 36 150, 78 147, 118 149
+             C 156 151, 190 150, 224 146
+             C 262 141, 300 136, 338 138
+             C 352 139, 362 141, 372 145
+             L 372 184 L -12 184 Z" fill="url(#field-mid)"/>
+    <ellipse cx="180" cy="156" rx="170" ry="11" fill="#e9e7d5" opacity=".55" filter="url(#field-blur)"/>
 
     <!-- 前景原野 -->
-    <path d="M-10 168 Q70 152 150 164 Q230 176 310 160 Q344 154 372 162 L372 240 L-10 240 Z" fill="url(#field-near)"/>
-    <!-- 小径 -->
-    <path d="M96 170 Q116 184 124 202 Q132 220 126 240 L162 240 Q158 216 144 198 Q128 180 108 170 Z" fill="#d9cba4" opacity=".65"/>
-    <path d="M104 170 Q124 184 134 204 Q142 222 140 240" stroke="#eee1bd" stroke-width="1.2" fill="none" opacity=".5"/>
+    <path d="M-12 176
+             C 60 162, 128 162, 190 172
+             C 250 182, 308 180, 372 170
+             L 372 240 L -12 240 Z" fill="url(#field-near)"/>
 
-    <!-- 风吹草浪 -->
-    <g fill="none" stroke-linecap="round">
-      <g stroke="#d9d391" opacity=".55">
-        <path d="M-8 186 Q44 174 94 184" stroke-width="1.4"/>
-        <path d="M132 176 Q188 164 240 174" stroke-width="1.4"/>
-        <path d="M286 170 Q326 162 368 170" stroke-width="1.3"/>
-        <path d="M-8 202 Q54 190 116 200" stroke-width="1.5"/>
-        <path d="M182 194 Q240 182 300 192" stroke-width="1.4"/>
-        <path d="M34 218 Q92 206 150 214" stroke-width="1.5"/>
-        <path d="M228 212 Q288 200 356 210" stroke-width="1.5"/>
-      </g>
-      <g stroke="#5f7a4c" opacity=".75">
-        <path d="M8 224 Q12 206 6 192" stroke-width="1.3"/>
-        <path d="M18 226 Q22 208 30 196" stroke-width="1"/>
-        <path d="M30 228 Q34 212 28 198" stroke-width="1.1"/>
-        <path d="M46 230 Q54 212 50 198" stroke-width="1"/>
-        <path d="M170 226 Q176 208 170 196" stroke-width="1.2"/>
-        <path d="M184 228 Q190 210 198 200" stroke-width="1"/>
-        <path d="M198 228 Q204 212 200 198" stroke-width="1"/>
-        <path d="M320 228 Q324 210 318 196" stroke-width="1.2"/>
-        <path d="M332 230 Q338 212 346 200" stroke-width="1"/>
-        <path d="M348 228 Q352 212 348 198" stroke-width="1"/>
-      </g>
+    <!-- 风过的草浪：几条长短不一的柔线 -->
+    <g fill="none" stroke-linecap="round" opacity=".5">
+      <path d="M-8 190 C 44 178, 96 180, 142 188 C 170 193, 196 193, 222 188" stroke="#dfd99a" stroke-width="1.3"/>
+      <path d="M116 202 C 162 192, 216 192, 266 200 C 298 205, 330 204, 356 198" stroke="#d6d08e" stroke-width="1.2"/>
+      <path d="M32 214 C 84 203, 140 204, 192 212 C 224 217, 252 217, 280 211" stroke="#cdc886" stroke-width="1.2"/>
     </g>
-    <!-- 野花 -->
+
+    <!-- 孤树：树冠随风偏向右，枝干由粗到细 -->
     <g>
-      <g fill="#f4edd2">
-        <circle cx="60" cy="196" r="2"/><circle cx="66" cy="204" r="1.6"/>
-        <circle cx="166" cy="186" r="2"/><circle cx="172" cy="194" r="1.5"/>
-        <circle cx="304" cy="188" r="1.8"/><circle cx="312" cy="196" r="1.5"/>
-        <circle cx="252" cy="208" r="1.8"/><circle cx="260" cy="214" r="1.4"/>
-      </g>
-      <g fill="#e8c26a">
-        <circle cx="78" cy="182" r="1.8"/><circle cx="150" cy="176" r="1.6"/>
-        <circle cx="214" cy="188" r="1.8"/><circle cx="340" cy="184" r="1.6"/>
-        <circle cx="112" cy="212" r="1.6"/>
-      </g>
-      <g fill="#c58c8c">
-        <circle cx="44" cy="188" r="1.6"/><circle cx="236" cy="176" r="1.5"/>
-        <circle cx="286" cy="204" r="1.6"/>
-      </g>
-    </g>
-    <!-- 风的弧线 -->
-    <g stroke="#f7f2df" stroke-width="1.1" fill="none" opacity=".45" stroke-linecap="round">
-      <path d="M24 92 Q74 82 122 92 Q146 97 166 92"/>
-      <path d="M148 108 Q196 98 242 106"/>
-      <path d="M208 64 Q250 56 288 64"/>
+      <!-- 树干：自地面向上收细 -->
+      <path d="M280 198
+               C 283 184, 284 170, 282 156
+               C 280 146, 276 137, 270 128
+               C 267 124, 270 121, 274 124
+               C 281 132, 287 142, 290 152
+               C 293 162, 295 176, 299 198 Z" fill="#3f4b39"/>
+      <!-- 伸入树冠的枝 -->
+      <path d="M284 150 C 274 140, 264 132, 254 126 C 250 124, 250 128, 254 131 C 264 137, 274 145, 282 154 Z" fill="#3f4b39"/>
+      <path d="M288 142 C 296 134, 304 128, 314 122 C 318 120, 320 124, 316 126 C 306 132, 298 138, 292 148 Z" fill="#3f4b39"/>
+      <path d="M291 128 C 292 118, 294 108, 298 100 C 300 97, 303 99, 302 102 C 299 110, 297 119, 296 129 Z" fill="#3f4b39"/>
+      <!-- 树影落在草地上 -->
+      <ellipse cx="290" cy="197" rx="34" ry="5" fill="#6a7d50" opacity=".38"/>
+
+      <!-- 树冠：被风吹向右侧的有机团块 -->
+      <path d="M234 122
+               C 232 112, 240 104, 250 102
+               C 254 90, 268 86, 280 90
+               C 286 78, 302 76, 312 84
+               C 326 80, 338 90, 336 102
+               C 344 108, 344 120, 336 126
+               C 326 134, 312 132, 302 128
+               C 292 136, 276 136, 266 130
+               C 254 134, 240 130, 234 122 Z" fill="#698355"/>
+      <!-- 受光叶团 -->
+      <path d="M248 108
+               C 252 96, 264 90, 276 94
+               C 282 84, 296 82, 306 88
+               C 296 94, 288 98, 282 104
+               C 270 102, 258 106, 248 108 Z" fill="#88a16a" opacity=".85"/>
+      <path d="M296 112
+               C 306 104, 322 104, 332 112
+               C 332 120, 324 126, 314 124
+               C 306 122, 300 118, 296 112 Z" fill="#88a16a" opacity=".55"/>
+      <!-- 被风撕开的叶梢 -->
+      <path d="M254 128
+               C 264 132, 276 130, 284 126
+               C 292 134, 306 132, 316 126
+               C 308 134, 292 138, 280 134
+               C 270 138, 258 134, 254 128 Z" fill="#587148" opacity=".7"/>
     </g>
 
-    <!-- 草上飞鸟 -->
-    <g stroke="#5a6c55" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".65">
-      <path d="M62 68 q5 -5 10 0 q5 -5 10 0"/>
-      <path d="M86 56 q4 -4 8 0 q4 -4 8 0"/>
-      <path d="M166 54 q4 -4 8 0 q4 -4 8 0"/>
+    <!-- 前景风草：成丛，自根部起、由粗到细的弧叶 -->
+    <g>
+      <!-- 左丛 -->
+      <path d="M16 228 C 10 214, 6 200, 8 186 C 10 202, 14 216, 22 228 Z" fill="#5f7a4c"/>
+      <path d="M21 228 C 22 212, 26 198, 36 184 C 29 200, 25 214, 26 228 Z" fill="#6d8857"/>
+      <path d="M26 228 C 32 216, 42 206, 56 198 C 44 208, 35 218, 32 228 Z" fill="#7f985f"/>
+      <path d="M10 228 C 8 218, 10 208, 16 200 C 13 209, 12 218, 14 228 Z" fill="#698352"/>
+      <!-- 中左丛 -->
+      <path d="M112 232 C 108 218, 106 206, 110 192 C 111 206, 114 220, 120 232 Z" fill="#5c784a"/>
+      <path d="M117 232 C 118 216, 124 202, 136 190 C 127 204, 122 218, 123 232 Z" fill="#6c8756"/>
+      <path d="M122 232 C 130 220, 140 212, 154 206 C 142 214, 132 224, 128 232 Z" fill="#7e975f"/>
+      <!-- 中右丛 -->
+      <path d="M216 232 C 212 218, 210 206, 214 192 C 215 206, 218 220, 224 232 Z" fill="#5d784b"/>
+      <path d="M221 232 C 224 216, 232 202, 246 192 C 235 204, 228 218, 227 232 Z" fill="#6e8957"/>
+      <path d="M226 232 C 234 220, 244 214, 258 210 C 246 216, 236 224, 232 232 Z" fill="#7d965e"/>
+      <!-- 右丛 -->
+      <path d="M318 228 C 314 214, 312 202, 316 188 C 317 202, 320 216, 326 228 Z" fill="#5f7a4c"/>
+      <path d="M323 228 C 326 212, 334 198, 348 188 C 337 200, 330 214, 329 228 Z" fill="#6d8857"/>
+      <path d="M328 228 C 336 216, 346 210, 358 206 C 346 212, 338 220, 334 228 Z" fill="#7c955e"/>
+      <path d="M338 228 C 344 220, 352 216, 362 214 C 352 218, 344 223, 339 228 Z" fill="#88a06a"/>
+    </g>
+    <!-- 野花：稀疏小点 -->
+    <g>
+      <circle cx="62" cy="204" r="1.8" fill="#f4edd2"/>
+      <circle cx="68" cy="210" r="1.3" fill="#f4edd2"/>
+      <circle cx="162" cy="196" r="1.7" fill="#f4edd2"/>
+      <circle cx="172" cy="202" r="1.3" fill="#f4edd2"/>
+      <circle cx="286" cy="206" r="1.6" fill="#f4edd2"/>
+      <circle cx="296" cy="212" r="1.2" fill="#f4edd2"/>
+      <circle cx="96" cy="196" r="1.5" fill="#e8c26a"/>
+      <circle cx="204" cy="200" r="1.6" fill="#e8c26a"/>
+      <circle cx="340" cy="194" r="1.5" fill="#e8c26a"/>
+      <circle cx="140" cy="210" r="1.4" fill="#e8c26a"/>
+      <circle cx="48" cy="194" r="1.4" fill="#c58c8c"/>
+      <circle cx="250" cy="192" r="1.4" fill="#c58c8c"/>
     </g>
 
-    <rect width="360" height="240" filter="url(#field-grain)" opacity=".8"/>
+    <rect width="360" height="240" filter="url(#field-grain)" opacity=".72"/>
   </g>
 </svg>
