@@ -3,24 +3,112 @@ use std::sync::Arc;
 
 use objc2::rc::Retained;
 use objc2::{define_class, msg_send, sel, AnyThread, DefinedClass};
+use objc2_app_kit::{NSEvent, NSScreen, NSWindow};
 use objc2_foundation::{
-    ns_string, NSDistributedNotificationCenter, NSNotification, NSNotificationSuspensionBehavior,
-    NSObject, NSObjectProtocol,
+    ns_string, MainThreadMarker, NSDistributedNotificationCenter, NSNotification,
+    NSNotificationSuspensionBehavior, NSObject, NSObjectProtocol, NSPoint,
 };
 use tauri::{
     image::Image,
     menu::{CheckMenuItem, Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    ActivationPolicy, AppHandle, Manager,
+    ActivationPolicy, AppHandle, Manager, WebviewWindow,
 };
+
+const CARD_MARGIN: f64 = 24.0;
+
+/// Cocoa 屏幕坐标（点，左下角原点）下的矩形。
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct ScreenRect {
+    x: f64,
+    y: f64,
+    width: f64,
+    height: f64,
+}
+
+impl ScreenRect {
+    fn contains(&self, x: f64, y: f64) -> bool {
+        x >= self.x && x < self.x + self.width && y >= self.y && y < self.y + self.height
+    }
+}
+
+fn screen_index_for_point(frames: &[ScreenRect], x: f64, y: f64) -> Option<usize> {
+    frames.iter().position(|frame| frame.contains(x, y))
+}
+
+/// 可见区域（已排除菜单栏和程序坞）右下角，距右边和下边各 24pt。
+fn bottom_right_origin(visible: ScreenRect, window_width: f64) -> (f64, f64) {
+    (
+        visible.x + visible.width - window_width - CARD_MARGIN,
+        visible.y + CARD_MARGIN,
+    )
+}
+
+fn position_card_bottom_right(window: &WebviewWindow) {
+    let Some(mtm) = MainThreadMarker::new() else {
+        return;
+    };
+    let cursor = NSEvent::mouseLocation();
+    let screens = NSScreen::screens(mtm);
+
+    let mut frames = Vec::new();
+    let mut visibles = Vec::new();
+    for screen in screens.iter() {
+        let frame = screen.frame();
+        frames.push(ScreenRect {
+            x: frame.origin.x,
+            y: frame.origin.y,
+            width: frame.size.width,
+            height: frame.size.height,
+        });
+        let visible = screen.visibleFrame();
+        visibles.push(ScreenRect {
+            x: visible.origin.x,
+            y: visible.origin.y,
+            width: visible.size.width,
+            height: visible.size.height,
+        });
+    }
+
+    let index = screen_index_for_point(&frames, cursor.x, cursor.y).unwrap_or(0);
+    let Some(visible) = visibles.get(index).copied() else {
+        return;
+    };
+
+    let Ok(ns_window) = window.ns_window() else {
+        return;
+    };
+    let ns_window = unsafe { &*(ns_window as *const NSWindow) };
+    let frame = ns_window.frame();
+    let (x, y) = bottom_right_origin(visible, frame.size.width);
+    ns_window.setFrameOrigin(NSPoint::new(x, y));
+}
+
+/// 先按窗口当前尺寸定位，再显示并取焦点。
+fn position_and_show(window: &WebviewWindow) {
+    position_card_bottom_right(window);
+    let _ = window.show();
+    let _ = window.set_focus();
+}
+
+/// 在主线程上把卡片放到鼠标所在屏幕右下角再显示；已显示时不重复弹。
+fn reveal_card(app: &AppHandle) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if let Some(window) = handle.get_webview_window("card") {
+            if !window.is_visible().unwrap_or(false) {
+                position_and_show(&window);
+            }
+        }
+    });
+}
 
 fn toggle_card(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("card") {
         if window.is_visible().unwrap_or(false) {
             let _ = window.hide();
         } else {
-            let _ = window.show();
-            let _ = window.set_focus();
+            reveal_card(app);
         }
     }
 }
@@ -29,8 +117,7 @@ fn toggle_card(app: &AppHandle) {
 fn show_card_on_unlock(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("card") {
         if !window.is_visible().unwrap_or(false) {
-            let _ = window.show();
-            let _ = window.set_focus();
+            reveal_card(app);
         }
     }
 }
@@ -137,4 +224,87 @@ fn main() {
         })
         .run(tauri::generate_context!())
         .expect("failed to run 过雨");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn 可见区域右下角留出边距() {
+        let visible = ScreenRect {
+            x: 0.0,
+            y: 0.0,
+            width: 1440.0,
+            height: 875.0,
+        };
+        assert_eq!(bottom_right_origin(visible, 300.0), (1116.0, 24.0));
+    }
+
+    #[test]
+    fn 程序坞在底部时可用区域已排除它() {
+        // 主屏 1440x900，菜单栏 37pt，底部程序坞 81pt，visibleFrame 为 (0, 81, 1440, 782)。
+        let visible = ScreenRect {
+            x: 0.0,
+            y: 81.0,
+            width: 1440.0,
+            height: 782.0,
+        };
+        assert_eq!(bottom_right_origin(visible, 300.0), (1116.0, 105.0));
+    }
+
+    #[test]
+    fn 按鼠标所在屏幕选择并支持负坐标副屏() {
+        let frames = [
+            ScreenRect {
+                x: 0.0,
+                y: 0.0,
+                width: 1440.0,
+                height: 900.0,
+            },
+            ScreenRect {
+                x: -1920.0,
+                y: -200.0,
+                width: 1920.0,
+                height: 1080.0,
+            },
+        ];
+        assert_eq!(screen_index_for_point(&frames, 100.0, 100.0), Some(0));
+        assert_eq!(screen_index_for_point(&frames, -1800.0, 0.0), Some(1));
+        assert_eq!(screen_index_for_point(&frames, -1800.0, -100.0), Some(1));
+        assert_eq!(screen_index_for_point(&frames, 2000.0, 0.0), None);
+
+        let visible = ScreenRect {
+            x: -1920.0,
+            y: -200.0,
+            width: 1920.0,
+            height: 1055.0,
+        };
+        assert_eq!(bottom_right_origin(visible, 300.0), (-324.0, -176.0));
+    }
+
+    #[test]
+    fn 不同缩放比例的屏幕都用点计算因此窗口尺寸一致() {
+        // 2x 主屏（1440x900 点）与 1x 副屏（1920x1080 点）只差可见区域尺寸。
+        let visible_scaled = ScreenRect {
+            x: 0.0,
+            y: 0.0,
+            width: 1440.0,
+            height: 875.0,
+        };
+        let visible_normal = ScreenRect {
+            x: 1440.0,
+            y: 0.0,
+            width: 1920.0,
+            height: 1055.0,
+        };
+        assert_eq!(
+            bottom_right_origin(visible_scaled, 300.0),
+            (1116.0, 24.0)
+        );
+        assert_eq!(
+            bottom_right_origin(visible_normal, 300.0),
+            (3036.0, 24.0)
+        );
+    }
 }
