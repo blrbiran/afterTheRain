@@ -42,6 +42,7 @@
     </filter>
   </defs>
 
+  <rect width="360" height="180" fill="#f6f2ea"/>
   <g mask="url(#river-mask)">
     <rect width="360" height="180" fill="url(#river-sky)"/>
     <g fill="#faf6e8" opacity=".58" filter="url(#river-blur-sm)">
@@ -86,27 +87,27 @@
       <path d="M168 94 C 180 96, 198 99, 216 103 C 228 106, 238 111, 238 118 C 238 127, 224 131, 208 135 C 194 139, 180 144, 175 150 C 171 155, 176 160, 190 165 C 214 173, 260 178, 320 180" stroke-width="1.5"/>
     </g>
 
-    <!-- 水纹与流线：顺着江面弯曲 -->
+    <!-- 水纹与流线：只在江面上，顺着江水弯曲 -->
     <g stroke="#edf2e4" stroke-linecap="round" fill="none" opacity=".5">
-      <path d="M180 101 q10 2 17 4" stroke-width=".75"/>
-      <path d="M176 114 q14 2 26 -1" stroke-width=".85"/>
-      <path d="M154 126 q14 2 28 0" stroke-width=".9"/>
-      <path d="M120 142 q16 2 30 -2" stroke-width=".9"/>
-      <path d="M108 158 q16 4 32 3" stroke-width=".85"/>
-      <path d="M136 170 q26 5 52 4" stroke-width=".95"/>
-      <path d="M216 142 q14 0 26 -3" stroke-width=".75"/>
-      <path d="M232 157 q20 2 40 0" stroke-width=".85"/>
-      <path d="M254 169 q24 2 48 -1" stroke-width=".9"/>
+      <path d="M176 100 q7 1.5 13 3" stroke-width=".7"/>
+      <path d="M202 114 q10 2 20 0" stroke-width=".8"/>
+      <path d="M190 123 q12 2 24 -1" stroke-width=".85"/>
+      <path d="M158 134 q13 2 26 0" stroke-width=".85"/>
+      <path d="M140 147 q13 2 26 -1" stroke-width=".85"/>
+      <path d="M112 160 q16 4 32 3" stroke-width=".85"/>
+      <path d="M128 171 q24 4 48 3" stroke-width=".9"/>
+      <path d="M160 162 q10 2 20 0" stroke-width=".8"/>
+      <path d="M210 174 q24 2 48 0" stroke-width=".85"/>
     </g>
     <g stroke="#5b8a87" stroke-linecap="round" fill="none" opacity=".32">
-      <path d="M186 121 q10 1 20 0" stroke-width=".65"/>
-      <path d="M146 134 q12 2 24 0" stroke-width=".65"/>
-      <path d="M106 163 q12 3 24 2" stroke-width=".65"/>
-      <path d="M228 176 q22 2 44 1" stroke-width=".7"/>
+      <path d="M200 118 q8 1 16 0" stroke-width=".6"/>
+      <path d="M158 141 q12 1 24 0" stroke-width=".6"/>
+      <path d="M112 165 q10 2 20 1" stroke-width=".6"/>
+      <path d="M236 176 q18 1 36 0" stroke-width=".65"/>
     </g>
 
-    <!-- 渔舟与蓑笠人（整体剪影） -->
-    <g>
+    <!-- 渔舟与蓑笠人（整体剪影，缩小到江面以内） -->
+    <g transform="translate(170 139) scale(.72) translate(-180 -139)">
       <path d="M154 137
                C 160 141, 176 142, 196 136
                C 192 142, 186 145, 180 146

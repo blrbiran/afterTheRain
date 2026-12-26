@@ -41,6 +41,7 @@
     </filter>
   </defs>
 
+  <rect width="360" height="180" fill="#f6f2ea"/>
   <g mask="url(#snow-mask)">
     <rect width="360" height="180" fill="url(#snow-sky)"/>
     <circle cx="296" cy="34" r="28" fill="#f8f1dd" opacity=".4" filter="url(#snow-blur)"/>

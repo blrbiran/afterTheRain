@@ -46,6 +46,7 @@
     <path id="petal" d="M0 0 C -3 -4, -2 -8, 1 -9 C 4 -8, 4 -3, 0 0 Z"/>
   </defs>
 
+  <rect width="360" height="180" fill="#f6f2ea"/>
   <g mask="url(#spring-mask)">
     <rect width="360" height="180" fill="url(#spring-sky)"/>
     <g fill="#fbf7ec" opacity=".6" filter="url(#spring-blur-sm)">

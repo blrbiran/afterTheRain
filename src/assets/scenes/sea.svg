@@ -43,6 +43,7 @@
     </filter>
   </defs>
 
+  <rect width="360" height="180" fill="#f6f2ea"/>
   <g mask="url(#sea-mask)">
     <rect width="360" height="180" fill="url(#sea-sky)"/>
     <circle cx="292" cy="46" r="32" fill="#f6e4b8" opacity=".5" filter="url(#sea-blur)"/>
