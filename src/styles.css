@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC",
+    "PingFang SC", serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.card {
+  width: 100%;
+  height: 100%;
+  padding: 26px 26px 24px;
+  border-radius: 14px;
+  background: #f6f2ea;
+  border: 1px solid #e3dccd;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  color: #3a3a36;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.title {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #2f2f2b;
+}
+
+.author {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #7a7468;
+}
+
+.verse {
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-align: center;
+  white-space: nowrap;
+  color: #45443f;
+}
