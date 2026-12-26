@@ -138,9 +138,11 @@ fn show_card_on_unlock(app: &AppHandle) {
 }
 
 /// 应用运行时被再次打开：显示并取焦点；已显示时不收起、不重绘，只保证键盘可用。
+/// LaunchServices 会把再次打开的 accessory 应用提升为前台，这里改回无 Dock 图标的 Accessory。
 fn show_card_on_reopen(app: &AppHandle) {
     let handle = app.clone();
     let _ = app.run_on_main_thread(move || {
+        let _ = handle.set_activation_policy(ActivationPolicy::Accessory);
         if let Some(window) = handle.get_webview_window("card") {
             if window.is_visible().unwrap_or(false) {
                 let _ = window.set_focus();
