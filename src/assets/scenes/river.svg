@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" role="img" aria-label="江河蜿蜒与渔舟">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" role="img" aria-label="江河蜿蜒与渔舟">
   <defs>
     <linearGradient id="river-sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#efe9d9"/>
@@ -35,13 +35,13 @@
       <stop offset="1" stop-color="#000"/>
     </linearGradient>
     <mask id="river-mask">
-      <rect width="360" height="240" fill="url(#river-fade)"/>
+      <rect width="360" height="180" fill="url(#river-fade)"/>
     </mask>
     <filter id="river-blur" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="5"/>
+      <feGaussianBlur stdDeviation="4"/>
     </filter>
     <filter id="river-blur-sm" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="1.4"/>
+      <feGaussianBlur stdDeviation="1.3"/>
     </filter>
     <filter id="river-grain" x="0" y="0" width="100%" height="100%">
       <feTurbulence type="fractalNoise" baseFrequency=".88" numOctaves="2" seed="31" result="n"/>
@@ -50,131 +50,122 @@
   </defs>
 
   <g mask="url(#river-mask)">
-    <rect width="360" height="240" fill="url(#river-sky)"/>
-    <!-- 淡云 -->
+    <rect width="360" height="180" fill="url(#river-sky)"/>
     <g fill="#faf6e8" opacity=".58" filter="url(#river-blur-sm)">
-      <path d="M38 36 C 66 30, 96 32, 120 38 C 100 42, 70 41, 38 36 Z"/>
-      <path d="M222 28 C 250 22, 280 25, 304 32 C 278 35, 250 34, 222 28 Z"/>
+      <path d="M38 28 C 66 23, 96 24, 120 30 C 100 34, 70 33, 38 28 Z"/>
+      <path d="M222 20 C 250 15, 280 17, 304 24 C 278 27, 250 26, 222 20 Z"/>
     </g>
 
-    <!-- 远山：一条连续不对称山脊，底边融入雾 -->
-    <path d="M-12 129
-             C 10 119, 26 114, 42 109
-             C 56 105, 66 94, 78 86
-             C 84 82, 89 84, 94 91
-             C 100 99, 104 105, 116 108
-             C 132 112, 148 114, 164 112
-             C 182 110, 196 104, 210 96
-             C 218 91, 224 90, 230 96
-             C 238 104, 246 109, 260 112
-             C 282 116, 304 117, 328 121
-             C 344 124, 358 128, 372 133
-             L 372 150 L -12 150 Z" fill="url(#river-far)"/>
-    <!-- 稍近一重淡岭 -->
-    <path d="M-12 143 C 26 136, 56 133, 88 136 C 110 138, 128 142, 148 140 C 174 137, 194 129, 216 131 C 238 133, 256 141, 282 141 C 308 141, 336 135, 372 142 L 372 158 L -12 158 Z" fill="#b6c9c3" opacity=".55"/>
+    <!-- 远山：连续不对称山脊，主峰偏左，次峰偏右，底边融入雾 -->
+    <path d="M-12 98
+             C 10 92, 26 89, 42 85
+             C 56 81, 66 72, 78 64
+             C 84 60, 89 62, 94 68
+             C 100 75, 104 80, 116 83
+             C 132 87, 148 88, 164 86
+             C 182 84, 196 78, 210 72
+             C 218 68, 224 67, 230 72
+             C 238 79, 246 83, 260 86
+             C 282 90, 304 91, 328 94
+             C 344 96, 358 99, 372 103
+             L 372 116 L -12 116 Z" fill="url(#river-far)"/>
+    <path d="M-12 108 C 26 102, 56 100, 88 103 C 110 105, 128 108, 148 106 C 174 103, 194 96, 216 98 C 238 100, 256 106, 282 106 C 308 106, 336 101, 372 108 L 372 122 L -12 122 Z" fill="#b6c9c3" opacity=".52"/>
 
-    <!-- 中景两岸坡地（自然收尖入水） -->
-    <path d="M-12 146
-             C 26 139, 58 141, 86 151
-             C 104 157, 118 166, 128 176
-             C 110 178, 92 176, 76 180
-             C 50 187, 24 192, -12 194 Z" fill="url(#river-mid)"/>
-    <path d="M372 143
-             C 336 138, 304 142, 278 153
-             C 260 160, 246 170, 236 178
-             C 256 180, 276 178, 296 183
-             C 326 190, 350 194, 372 196 Z" fill="url(#river-mid)" opacity=".92"/>
-    <!-- 河谷远雾 -->
-    <ellipse cx="150" cy="146" rx="140" ry="11" fill="#f3f1e4" opacity=".62" filter="url(#river-blur)"/>
+    <!-- 中景两岸坡地（收尖入水） -->
+    <path d="M-12 108
+             C 26 103, 56 105, 84 114
+             C 102 120, 114 127, 122 135
+             C 104 137, 86 135, 68 139
+             C 44 145, 20 148, -12 150 Z" fill="url(#river-mid)"/>
+    <path d="M372 106
+             C 336 102, 304 106, 278 116
+             C 262 122, 248 129, 238 136
+             C 258 138, 278 136, 298 141
+             C 326 147, 350 150, 372 152 Z" fill="url(#river-mid)" opacity=".92"/>
+    <ellipse cx="150" cy="110" rx="140" ry="9" fill="#f3f1e4" opacity=".62" filter="url(#river-blur)"/>
 
     <!-- 蜿蜒河面 -->
-    <path d="M150 138
-             C 168 140, 182 146, 186 154
-             C 190 164, 150 172, 122 183
-             C 92 195, 82 207, 112 219
-             C 156 236, 262 236, 372 224
-             L 372 200
-             C 316 200, 266 198, 232 190
-             C 206 184, 220 174, 240 164
-             C 262 152, 256 140, 228 137
-             C 206 135, 176 135, 150 138 Z" fill="url(#river-water)"/>
-    <!-- 远岸沙洲（自然形） -->
-    <path d="M124 156
-             C 150 150, 182 150, 212 157
-             C 200 162, 176 164, 154 164
-             C 140 164, 130 161, 124 156 Z" fill="url(#river-sand)" opacity=".82"/>
+    <path d="M150 103
+             C 168 105, 182 109, 186 115
+             C 190 122, 150 129, 122 137
+             C 92 146, 84 155, 112 164
+             C 156 177, 262 177, 372 169
+             L 372 153
+             C 316 153, 266 151, 232 145
+             C 206 140, 220 133, 240 125
+             C 262 116, 256 107, 228 105
+             C 206 103, 176 102, 150 103 Z" fill="url(#river-water)"/>
+    <path d="M124 117
+             C 150 113, 182 113, 212 118
+             C 200 122, 176 123, 154 123
+             C 140 123, 130 121, 124 117 Z" fill="url(#river-sand)" opacity=".82"/>
 
-    <!-- 水纹与流线 -->
     <g stroke="#edf2e4" stroke-linecap="round" fill="none" opacity=".5">
-      <path d="M168 152 q16 1 30 3" stroke-width=".9"/>
-      <path d="M142 170 q24 4 46 0" stroke-width="1.05"/>
-      <path d="M124 186 q28 -4 56 3" stroke-width=".95"/>
-      <path d="M110 204 q30 7 62 4" stroke-width="1.05"/>
-      <path d="M132 220 q38 7 76 3" stroke-width="1"/>
-      <path d="M210 178 q18 2 34 -1" stroke-width=".8"/>
-      <path d="M248 194 q24 4 50 1" stroke-width=".95"/>
-      <path d="M276 212 q32 3 64 -1" stroke-width="1"/>
+      <path d="M168 113 q15 1 28 2" stroke-width=".8"/>
+      <path d="M142 128 q22 3 42 0" stroke-width=".95"/>
+      <path d="M124 141 q26 -3 52 2" stroke-width=".88"/>
+      <path d="M110 154 q28 6 58 4" stroke-width=".95"/>
+      <path d="M132 165 q36 6 72 3" stroke-width=".9"/>
+      <path d="M210 134 q17 2 32 -1" stroke-width=".75"/>
+      <path d="M248 146 q22 3 46 1" stroke-width=".85"/>
+      <path d="M276 159 q30 2 60 -1" stroke-width=".9"/>
     </g>
     <g stroke="#5b8a87" stroke-linecap="round" fill="none" opacity=".35">
-      <path d="M150 162 q16 -1 32 1" stroke-width=".75"/>
-      <path d="M126 196 q22 4 44 2" stroke-width=".75"/>
-      <path d="M186 210 q20 3 40 2" stroke-width=".75"/>
-      <path d="M298 202 q18 2 36 0" stroke-width=".75"/>
+      <path d="M150 121 q15 -1 30 1" stroke-width=".7"/>
+      <path d="M126 147 q20 3 40 2" stroke-width=".7"/>
+      <path d="M186 157 q18 2 36 2" stroke-width=".7"/>
+      <path d="M298 151 q17 2 34 0" stroke-width=".7"/>
     </g>
 
     <!-- 左右近岸草坡：渐隐收尖 -->
-    <path d="M-12 175
-             C 30 168, 64 173, 92 184
-             C 76 188, 60 194, 44 203
-             C 28 211, 10 216, -12 219 Z" fill="url(#river-bank)"/>
-    <path d="M372 181
-             C 330 174, 294 179, 264 190
-             C 282 193, 304 197, 322 204
-             C 340 210, 356 214, 372 216 Z" fill="url(#river-bank)" opacity=".92"/>
+    <path d="M-12 132
+             C 28 127, 60 131, 88 140
+             C 72 144, 56 149, 42 156
+             C 26 163, 10 166, -12 168 Z" fill="url(#river-bank)"/>
+    <path d="M372 136
+             C 330 130, 296 134, 266 143
+             C 284 146, 304 149, 322 155
+             C 340 160, 356 162, 372 164 Z" fill="url(#river-bank)" opacity=".92"/>
 
-    <!-- 渔舟与蓑笠人（整体剪影，不画四肢） -->
+    <!-- 渔舟与蓑笠人：整体剪影 -->
     <g>
-      <path d="M196 174
-               C 204 179, 220 181, 240 174
-               C 236 181, 230 185, 224 186
-               C 212 187, 200 184, 196 174 Z" fill="#385555"/>
-      <path d="M198 176 C 208 179, 226 179, 238 175" stroke="#dce8dc" stroke-width=".8" fill="none" opacity=".55"/>
-      <!-- 蓑衣身躯 -->
-      <path d="M220 171
-               C 217 166, 216 162, 218 159
-               C 220 156, 226 156, 229 159
-               C 232 162, 231 168, 229 171 Z" fill="#355150"/>
-      <!-- 斗笠 -->
-      <path d="M211 159 C 216 153, 232 153, 237 159 C 229 161, 219 161, 211 159 Z" fill="#a78a5e"/>
-      <path d="M213 158 C 218 154, 230 154, 235 158" stroke="#c9b58a" stroke-width=".7" fill="none" opacity=".7"/>
-      <!-- 钓竿：一条细长弧线 -->
-      <path d="M230 165 C 240 158, 250 148, 258 142" stroke="#4a625e" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-      <path d="M258 142 C 259 150, 259 158, 257 165" stroke="#8aa19b" stroke-width=".55" fill="none" opacity=".7"/>
+      <path d="M198 132
+               C 205 136, 221 137, 242 131
+               C 238 137, 232 140, 226 141
+               C 214 142, 202 139, 198 132 Z" fill="#385555"/>
+      <path d="M200 134 C 210 136, 228 136, 240 132" stroke="#dce8dc" stroke-width=".7" fill="none" opacity=".55"/>
+      <path d="M220 131
+               C 218 127, 219 123, 222 121
+               C 225 119, 229 119, 232 122
+               C 234 125, 233 128, 231 131 Z" fill="#355150"/>
+      <path d="M214 122 C 219 117, 235 117, 241 122 C 233 124, 222 124, 214 122 Z" fill="#a78a5e"/>
+      <path d="M216 121 C 221 118, 233 118, 238 121" stroke="#c9b58a" stroke-width=".6" fill="none" opacity=".7"/>
+      <path d="M232 126 C 240 119, 248 113, 256 108" stroke="#4a625e" stroke-width=".9" fill="none" stroke-linecap="round"/>
+      <path d="M256 108 C 257 114, 257 119, 255 124" stroke="#8aa19b" stroke-width=".45" fill="none" opacity=".7"/>
     </g>
 
-    <!-- 飞鸟：稀疏两只 -->
-    <g stroke="#506b6a" stroke-width="1" fill="none" stroke-linecap="round" opacity=".6">
-      <path d="M92 78 q5 -4.5 10 0 q5 -4.5 10 0"/>
-      <path d="M118 66 q3.5 -3.5 7 0 q3.5 -3.5 7 0"/>
+    <!-- 飞鸟 -->
+    <g stroke="#506b6a" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".6">
+      <path d="M92 54 q4.5 -3.8 9 0 q4.5 -3.8 9 0"/>
+      <path d="M118 44 q3.2 -3 6.4 0 q3.2 -3 6.4 0"/>
     </g>
 
-    <!-- 左前景芦苇：自根部起、由粗到细的弧叶 -->
+    <!-- 左前景芦苇：由根到梢渐细 -->
     <g>
-      <path d="M4 226 C 3 204, 8 188, 16 172 C 12 190, 9 208, 10 226 Z" fill="#4f6e56"/>
-      <path d="M10 226 C 13 202, 22 184, 34 170 C 26 187, 17 206, 16 226 Z" fill="#5d7c60"/>
-      <path d="M17 226 C 23 208, 32 196, 44 186 C 34 198, 26 212, 23 226 Z" fill="#6d8a68"/>
-      <path d="M0 226 C 1 212, 4 202, 10 192 C 7 202, 5 214, 6 226 Z" fill="#58775c"/>
-      <!-- 芦花 -->
-      <path d="M16 172 C 12 164, 10 158, 11 152 C 15 158, 17 164, 16 172 Z" fill="#b7b79c"/>
-      <path d="M34 170 C 32 162, 33 155, 36 150 C 38 157, 37 163, 34 170 Z" fill="#c0bda1"/>
+      <path d="M4 174 C 3 156, 7 142, 14 128 C 11 143, 8 158, 9 174 Z" fill="#4f6e56"/>
+      <path d="M10 174 C 12 154, 20 138, 30 126 C 23 141, 16 157, 15 174 Z" fill="#5d7c60"/>
+      <path d="M16 174 C 21 159, 29 149, 40 141 C 31 151, 24 162, 21 174 Z" fill="#6d8a68"/>
+      <path d="M0 174 C 1 162, 4 153, 9 145 C 6 153, 4 163, 5 174 Z" fill="#58775c"/>
+      <path d="M14 128 C 11 121, 10 116, 11 111 C 14 116, 15 121, 14 128 Z" fill="#b7b79c"/>
+      <path d="M30 126 C 28 119, 29 114, 32 109 C 33 115, 32 120, 30 126 Z" fill="#c0bda1"/>
     </g>
     <g>
-      <path d="M318 226 C 316 206, 320 192, 326 178 C 323 194, 322 210, 323 226 Z" fill="#5a785c"/>
-      <path d="M325 226 C 330 206, 338 192, 350 182 C 340 194, 332 210, 330 226 Z" fill="#6c8968"/>
-      <path d="M332 226 C 338 212, 346 202, 356 196 C 346 206, 340 216, 337 226 Z" fill="#7b9672"/>
-      <path d="M326 178 C 325 170, 326 163, 330 158 C 331 165, 330 172, 326 178 Z" fill="#b9b79b"/>
+      <path d="M318 174 C 316 156, 320 144, 326 132 C 323 145, 322 159, 323 174 Z" fill="#5a785c"/>
+      <path d="M325 174 C 330 156, 338 144, 350 136 C 340 146, 332 159, 330 174 Z" fill="#6c8968"/>
+      <path d="M332 174 C 338 162, 346 153, 356 148 C 346 156, 340 164, 337 174 Z" fill="#7b9672"/>
+      <path d="M326 132 C 325 125, 326 119, 330 114 C 331 120, 330 126, 326 132 Z" fill="#b9b79b"/>
     </g>
 
-    <rect width="360" height="240" filter="url(#river-grain)" opacity=".75"/>
+    <rect width="360" height="180" filter="url(#river-grain)" opacity=".75"/>
   </g>
 </svg>
