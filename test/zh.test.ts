@@ -93,10 +93,28 @@ test("有来源的字段：source/year/background 非空时格式与句数合理
       );
     }
   }
-  // 至少大部分诗有出处与背景，且至少有可考的年份
+  // 每首都有出处；background 可选（没有可靠依据就不写），有年份的至少 1 首
   assert.ok(zhPoems.filter((p) => p.source).length >= 50);
-  assert.ok(zhPoems.filter((p) => p.background).length >= 50);
   assert.ok(zhPoems.filter((p) => p.year).length >= 1);
+});
+
+test("refs 至少含一个真的收录这首诗原文的来源；有 background 时有支持该事实的参考页", () => {
+  for (const poem of zhPoems) {
+    const textRef = poem.refs.some(
+      (ref) => ref.includes("github.com/chinese-poetry/chinese-poetry") || ref.includes("wikisource.org"),
+    );
+    assert.ok(textRef, `${poem.id} 缺少收录原文的 ref`);
+    if (poem.background) {
+      if (poem.id === "zh-libai-jingyesi") {
+        assert.ok(poem.refs.some((ref) => ref.includes("zh.wikisource.org/wiki/靜夜思")), poem.id);
+      } else {
+        assert.ok(
+          poem.refs.some((ref) => ref.includes("zh.wikipedia.org/wiki/")),
+          `${poem.id} 有 background 但缺少支持该事实的维基百科页`,
+        );
+      }
+    }
+  }
 });
 
 test("v0.3 原有的 5 首原样保留（文字一字不差）", () => {

@@ -110,6 +110,19 @@ fn position_and_show(window: &WebviewWindow) {
 static FRONTEND_READY: AtomicBool = AtomicBool::new(false);
 static SHOW_PENDING: AtomicBool = AtomicBool::new(false);
 
+const CARD_WIDTH: f64 = 360.0;
+
+/// 按语言设定卡片固定高度（启动时由前端调用一次）；宽度固定 360。
+#[tauri::command]
+fn set_card_height(app: AppHandle, height: f64) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if let Some(window) = handle.get_webview_window("card") {
+            let _ = window.set_size(tauri::LogicalSize::new(CARD_WIDTH, height));
+        }
+    });
+}
+
 /// 前端已经加载完并注册好 prepare-show 监听。
 #[tauri::command]
 fn frontend_ready() {
@@ -289,6 +302,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             system_language,
+            set_card_height,
             frontend_ready,
             card_ready
         ])

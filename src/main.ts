@@ -4,6 +4,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   backgroundLabels,
   buttonLabels,
+  cardHeight,
   languageFromTag,
   poemsByLanguage,
   type Language,
@@ -168,6 +169,7 @@ async function main() {
   const tag = await invoke<string>("system_language");
   language = languageFromTag(tag);
   pool = poemsByLanguage[language];
+  await invoke("set_card_height", { height: cardHeight(language) });
   nextButton.textContent = buttonLabels[language];
   aboutButton.textContent = backgroundLabels[language];
 

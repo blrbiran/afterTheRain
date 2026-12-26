@@ -25,6 +25,11 @@ export const backgroundLabels: Record<Language, string> = {
   en: "About",
 };
 
+/** 卡片固定高度按语言定：中文、日文 460，英文 540（宽度固定 360）。 */
+export function cardHeight(language: Language): number {
+  return language === "en" ? 540 : 460;
+}
+
 /** 把系统首选语言标签归到中文／日文／英文（其他语言都算英文）。 */
 export function languageFromTag(tag: string): Language {
   const lower = tag.trim().toLowerCase();
