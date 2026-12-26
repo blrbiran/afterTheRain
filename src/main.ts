@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   currentPoem,
@@ -6,7 +7,13 @@ import {
   startHistory,
   type PoemHistory,
 } from "./history.ts";
-import { poems } from "./poems.ts";
+import {
+  buttonLabels,
+  headParts,
+  languageFromTag,
+  poems,
+  type Language,
+} from "./poems.ts";
 import "./styles.css";
 
 const card = document.querySelector<HTMLElement>("#card")!;
@@ -17,64 +24,75 @@ poemEl.className = "poem";
 const nextButton = document.createElement("button");
 nextButton.type = "button";
 nextButton.className = "next";
-nextButton.textContent = "换一张";
 
 card.append(poemEl, nextButton);
 
-let history: PoemHistory = startHistory(0);
+async function main() {
+  const tag = await invoke<string>("system_language");
+  const language: Language = languageFromTag(tag);
+  const bundle = poems[language];
 
-function showPoem(index: number) {
-  const poem = poems[index];
+  card.dataset.lang = language;
+  nextButton.textContent = buttonLabels[language];
 
-  const title = document.createElement("span");
-  title.className = "title";
-  title.textContent = poem.title;
+  let history: PoemHistory = startHistory(0);
 
-  const author = document.createElement("span");
-  author.className = "author";
-  author.textContent = poem.author;
+  function showPoem(index: number) {
+    const poem = bundle[index];
 
-  const head = document.createElement("p");
-  head.className = "head";
-  head.append(title, " ", author);
+    const head = document.createElement("p");
+    head.className = "head";
+    for (const part of headParts(poem, language)) {
+      if (part.kind === "separator") {
+        head.append(part.text);
+      } else {
+        const span = document.createElement("span");
+        span.className = part.kind;
+        span.textContent = part.text;
+        head.append(span);
+      }
+    }
 
-  const verses = poem.lines.map((line) => {
-    const p = document.createElement("p");
-    p.className = "verse";
-    p.textContent = line;
-    return p;
+    const verses = poem.lines.map((line) => {
+      const p = document.createElement("p");
+      p.className = "verse";
+      p.textContent = line;
+      return p;
+    });
+
+    poemEl.replaceChildren(head, ...verses);
+  }
+
+  function nextPoem() {
+    history = goForward(history, bundle.length);
+    showPoem(currentPoem(history));
+  }
+
+  function previousPoem() {
+    const back = goBack(history);
+    if (back === history) {
+      return;
+    }
+    history = back;
+    showPoem(currentPoem(history));
+  }
+
+  nextButton.addEventListener("click", nextPoem);
+
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      nextPoem();
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      previousPoem();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      getCurrentWindow().hide();
+    }
   });
 
-  poemEl.replaceChildren(head, ...verses);
-}
-
-function nextPoem() {
-  history = goForward(history);
   showPoem(currentPoem(history));
 }
 
-function previousPoem() {
-  const back = goBack(history);
-  if (back === history) {
-    return;
-  }
-  history = back;
-  showPoem(currentPoem(history));
-}
-
-nextButton.addEventListener("click", nextPoem);
-
-window.addEventListener("keydown", (event) => {
-  if (event.key === "ArrowRight") {
-    event.preventDefault();
-    nextPoem();
-  } else if (event.key === "ArrowLeft") {
-    event.preventDefault();
-    previousPoem();
-  } else if (event.key === "Escape") {
-    event.preventDefault();
-    getCurrentWindow().hide();
-  }
-});
-
-showPoem(currentPoem(history));
+void main();

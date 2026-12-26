@@ -5,7 +5,7 @@ use objc2::rc::Retained;
 use objc2::{define_class, msg_send, sel, AnyThread, DefinedClass};
 use objc2_foundation::{
     ns_string, NSDistributedNotificationCenter, NSNotification, NSNotificationSuspensionBehavior,
-    NSObject, NSObjectProtocol,
+    NSObject, NSObjectProtocol, NSUserDefaults,
 };
 use tauri::{
     image::Image,
@@ -13,6 +13,21 @@ use tauri::{
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     ActivationPolicy, AppHandle, Manager,
 };
+
+/// 用户在 macOS 里排第一的首选语言（如 zh-Hans-CN、ja-JP、en-US）。
+#[tauri::command]
+fn system_language() -> String {
+    let defaults = NSUserDefaults::standardUserDefaults();
+    if let Some(languages) = defaults.stringArrayForKey(ns_string!("AppleLanguages")) {
+        if let Some(first) = languages.firstObject() {
+            return first.to_string();
+        }
+    }
+    if let Some(language) = defaults.stringForKey(ns_string!("AppleLanguages")) {
+        return language.to_string();
+    }
+    String::new()
+}
 
 fn toggle_card(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("card") {
@@ -135,6 +150,7 @@ fn main() {
 
             Ok(())
         })
+        .invoke_handler(tauri::generate_handler![system_language])
         .run(tauri::generate_context!())
         .expect("failed to run 过雨");
 }

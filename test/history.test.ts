@@ -8,6 +8,8 @@ import {
 } from "../src/history.ts";
 import { poems } from "../src/poems.ts";
 
+const COUNT = poems.zh.length;
+
 test("打开应用时是第一首，在最早一首按左方向键没有反应", () => {
   const start = startHistory(0);
   assert.equal(currentPoem(start), 0);
@@ -21,7 +23,7 @@ test("左方向键可以一直退到第一首，到头再按没反应", () => {
   let h = startHistory(0);
   const visited = [currentPoem(h)];
   for (let i = 0; i < 4; i++) {
-    h = goForward(h, () => i * 0.17);
+    h = goForward(h, COUNT, () => i * 0.17);
     visited.push(currentPoem(h));
   }
   assert.equal(h.seen.length, 5);
@@ -37,7 +39,7 @@ test("左方向键可以一直退到第一首，到头再按没反应", () => {
 test("退回去后按右方向键沿原顺序前进，走到最新一首再随机换新", () => {
   let h = startHistory(0);
   for (let i = 0; i < 3; i++) {
-    h = goForward(h, () => 0.4);
+    h = goForward(h, COUNT, () => 0.4);
   }
   const seen = [...h.seen];
   assert.equal(seen.length, 4);
@@ -48,14 +50,14 @@ test("退回去后按右方向键沿原顺序前进，走到最新一首再随�
 
   // 沿原顺序往前走，每步都等于之前看过的顺序
   for (let i = 1; i < seen.length; i++) {
-    h = goForward(h, () => 0);
+    h = goForward(h, COUNT, () => 0);
     assert.equal(currentPoem(h), seen[i]);
     assert.equal(h.seen.length, seen.length);
   }
 
   // 已在最新一首，再按右键才随机换新，而且不等于当前这首
   const newest = currentPoem(h);
-  h = goForward(h, () => 0);
+  h = goForward(h, COUNT, () => 0);
   assert.equal(h.seen.length, seen.length + 1);
   assert.notEqual(currentPoem(h), newest);
   assert.equal(currentPoem(h), h.seen[h.seen.length - 1]);
@@ -66,10 +68,10 @@ test("随机换新永远不连着出现同一首，历史里保留完整顺序",
   const visited = [0];
   for (let i = 0; i < 200; i++) {
     const prev = currentPoem(h);
-    h = goForward(h);
+    h = goForward(h, COUNT);
     const now = currentPoem(h);
     assert.notEqual(now, prev);
-    assert.ok(now >= 0 && now < poems.length);
+    assert.ok(now >= 0 && now < COUNT);
     visited.push(now);
   }
   assert.deepEqual([...h.seen], visited);

@@ -24,11 +24,12 @@ export function goBack(history: PoemHistory): PoemHistory {
 /** 先沿看过的顺序往前走；走到最新一首时再随机换新的一首。 */
 export function goForward(
   history: PoemHistory,
+  count: number,
   random: () => number = Math.random,
 ): PoemHistory {
   if (history.position < history.seen.length - 1) {
     return { seen: history.seen, position: history.position + 1 };
   }
-  const next = nextPoemIndex(currentPoem(history), random);
+  const next = nextPoemIndex(currentPoem(history), count, random);
   return { seen: [...history.seen, next], position: history.position + 1 };
 }

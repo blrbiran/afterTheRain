@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
-  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC",
-    "PingFang SC", serif;
+  font-family: "Iowan Old Style", "Palatino", "Hiragino Mincho ProN", "Songti SC",
+    "STSong", serif;
 }
 
 * {
@@ -38,15 +38,18 @@ body {
 .poem {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: center;
 }
 
 .head {
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 8px;
-  margin-bottom: 8px;
+  flex-wrap: wrap;
+  column-gap: 2px;
+  row-gap: 2px;
+  margin-bottom: 6px;
+  text-align: center;
 }
 
 .title {
@@ -69,6 +72,44 @@ body {
   text-align: center;
   white-space: nowrap;
   color: #45443f;
+}
+
+.card[data-lang="zh"] .poem {
+  gap: 8px;
+}
+
+.card[data-lang="zh"] .head {
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.card[data-lang="ja"] .poem {
+  gap: 10px;
+}
+
+.card[data-lang="ja"] .verse {
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+}
+
+.card[data-lang="en"] .head {
+  margin-bottom: 12px;
+  max-width: 100%;
+}
+
+.card[data-lang="en"] .title {
+  font-size: 17px;
+  letter-spacing: 0.01em;
+}
+
+.card[data-lang="en"] .verse {
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+
+.card[data-lang="en"] .verse:empty {
+  height: 12px;
 }
 
 .next {
