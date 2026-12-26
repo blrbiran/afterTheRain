@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" role="img" aria-label="落日长河与归鸟">
+  <defs>
+    <linearGradient id="sunset-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8cfa6"/>
+      <stop offset=".4" stop-color="#eab483"/>
+      <stop offset=".68" stop-color="#e39a70"/>
+      <stop offset=".8" stop-color="#d88f77"/>
+      <stop offset="1" stop-color="#e8c6a0"/>
+    </linearGradient>
+    <radialGradient id="sunset-glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fbe3ad" stop-opacity=".9"/>
+      <stop offset=".45" stop-color="#f6c684" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#f0b37b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sunset-disc" cx=".45" cy=".42" r=".62">
+      <stop offset="0" stop-color="#fce8b5"/>
+      <stop offset=".7" stop-color="#f6c273"/>
+      <stop offset="1" stop-color="#eb9d58"/>
+    </radialGradient>
+    <linearGradient id="sunset-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b68c7c"/>
+      <stop offset=".45" stop-color="#7d6a75"/>
+      <stop offset="1" stop-color="#56566b"/>
+    </linearGradient>
+    <linearGradient id="sunset-hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d4858"/>
+      <stop offset="1" stop-color="#7e5d65"/>
+    </linearGradient>
+    <linearGradient id="sunset-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".8" stop-color="#fff"/>
+      <stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <mask id="sunset-mask">
+      <rect width="360" height="240" fill="url(#sunset-fade)"/>
+    </mask>
+    <filter id="sunset-blur" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="sunset-blur-sm" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.4"/>
+    </filter>
+    <filter id="sunset-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="81" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .55  0 0 0 0 .35  0 0 0 0 .3  0 0 0 .055 0"/>
+    </filter>
+  </defs>
+
+  <g mask="url(#sunset-mask)">
+    <rect width="360" height="240" fill="url(#sunset-sky)"/>
+
+    <!-- 落日光晕 -->
+    <circle cx="246" cy="144" r="92" fill="url(#sunset-glow)"/>
+
+    <!-- 霞云 -->
+    <g fill="#f6d8b1" filter="url(#sunset-blur-sm)">
+      <path d="M-10 54 Q40 44 86 52 Q118 58 142 54 Q102 64 54 62 Q18 62 -10 54 Z" opacity=".55"/>
+      <path d="M158 34 Q206 26 252 34 Q282 39 306 35 Q266 45 218 43 Q184 43 158 34 Z" opacity=".45"/>
+      <path d="M34 88 Q78 80 122 88 Q150 93 172 89 Q136 100 92 98 Q58 98 34 88 Z" opacity=".48"/>
+      <path d="M214 74 Q256 66 298 74 Q324 79 346 75 Q310 85 270 83 Q238 83 214 74 Z" opacity=".42"/>
+      <path d="M130 104 Q160 98 190 104 Q210 108 224 105 Q198 113 168 112 Q146 112 130 104 Z" opacity=".4"/>
+      <path d="M-10 118 Q36 110 82 118 Q110 122 132 119 Q94 128 50 126 Q16 126 -10 118 Z" opacity=".35"/>
+    </g>
+    <!-- 暗云 -->
+    <g fill="#a6696e" opacity=".3" filter="url(#sunset-blur-sm)">
+      <path d="M66 68 Q102 62 136 68 Q154 71 168 69 Q140 77 106 75 Q84 75 66 68 Z"/>
+      <path d="M244 50 Q274 45 304 50 Q318 52 330 51 Q306 57 278 56 Q258 56 244 50 Z"/>
+    </g>
+
+    <!-- 落日 -->
+    <circle cx="246" cy="142" r="35" fill="url(#sunset-disc)"/>
+    <circle cx="246" cy="142" r="35" fill="none" stroke="#fbe6b6" stroke-width="1" opacity=".45"/>
+
+    <!-- 远山剪影 -->
+    <path d="M-10 152 Q24 132 58 144 Q88 126 118 142 Q148 132 174 148 Q200 138 224 152 Q238 144 250 153 L250 168 L-10 168 Z" fill="url(#sunset-hill)"/>
+    <path d="M256 154 Q282 138 308 148 Q334 136 372 154 L372 172 L252 172 Z" fill="url(#sunset-hill)" opacity=".82"/>
+    <!-- 山间暮霭 -->
+    <ellipse cx="150" cy="156" rx="96" ry="7" fill="#f0cfa8" opacity=".35" filter="url(#sunset-blur)"/>
+
+    <!-- 江面 -->
+    <path d="M-12 164 Q80 160 172 164 Q252 168 372 162 L372 240 L-12 240 Z" fill="url(#sunset-water)"/>
+    <!-- 熔金倒影 -->
+    <g fill="#f7c887" opacity=".8">
+      <path d="M234 166 q12 -2 24 0 l-3 2 q-9 1 -18 0 Z"/>
+      <path d="M228 172 q18 -3 36 0 l-4 3 q-14 2 -28 0 Z" opacity=".85"/>
+      <path d="M222 180 q24 -3 48 0 l-5 3 q-19 2 -38 0 Z" opacity=".75"/>
+      <path d="M230 189 q18 -2 36 0 l-4 3 q-14 1 -28 0 Z" opacity=".65"/>
+      <path d="M236 198 q12 -2 24 0 l-3 2 q-9 1 -18 0 Z" opacity=".55"/>
+    </g>
+    <!-- 水波 -->
+    <g stroke="#d9b295" stroke-linecap="round" fill="none" opacity=".35">
+      <path d="M40 176 q24 -2 48 0" stroke-width="1.1"/>
+      <path d="M108 186 q26 -2 52 0" stroke-width="1"/>
+      <path d="M62 196 q22 -2 44 0" stroke-width="1"/>
+      <path d="M300 180 q20 -2 40 0" stroke-width="1"/>
+      <path d="M282 194 q22 -2 44 0" stroke-width=".9"/>
+      <path d="M152 204 q22 -2 44 0" stroke-width=".9"/>
+    </g>
+    <g stroke="#b99a8e" stroke-linecap="round" fill="none" opacity=".35">
+      <path d="M26 208 q20 -2 40 0" stroke-width=".9"/>
+      <path d="M104 216 q22 -2 44 0" stroke-width=".8"/>
+      <path d="M302 210 q20 -2 40 0" stroke-width=".8"/>
+    </g>
+
+    <!-- 孤舟剪影 -->
+    <g fill="#3c3446" opacity=".92">
+      <path d="M148 176 q16 5 34 0 l-6 5 q-12 2 -23 0 Z"/>
+      <path d="M173 174 q1 -12 10 -16 l0 14 Z"/>
+      <path d="M180 160 q7 0 9 6 q-4 1 -8 -1 Z" opacity=".8"/>
+      <path d="M142 180 q22 3 44 0" stroke="#d9b295" stroke-width=".8" fill="none" opacity=".5"/>
+    </g>
+
+    <!-- 归鸟 -->
+    <g stroke="#463847" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".8">
+      <path d="M74 92 q6 -6 12 0 q6 -6 12 0"/>
+      <path d="M102 78 q5 -5 10 0 q5 -5 10 0"/>
+      <path d="M122 96 q4 -4 8 0 q4 -4 8 0"/>
+      <path d="M150 80 q4 -4 8 0 q4 -4 8 0"/>
+      <path d="M58 112 q4 -4 8 0 q4 -4 8 0"/>
+    </g>
+
+    <!-- 前景芦苇剪影 -->
+    <g stroke="#3f3445" fill="none" stroke-linecap="round">
+      <path d="M12 226 Q16 194 10 168" stroke-width="1.6"/>
+      <path d="M22 228 Q30 196 32 172" stroke-width="1.2"/>
+      <path d="M36 230 Q40 206 48 188" stroke-width="1"/>
+      <path d="M4 226 Q10 208 8 192" stroke-width="1"/>
+      <path d="M10 168 q-3 -9 1 -15" stroke-width="1.3"/>
+      <path d="M32 172 q3 -10 8 -14" stroke-width="1.2"/>
+      <path d="M48 188 q4 -8 10 -10" stroke-width="1"/>
+      <path d="M342 228 Q338 200 344 178" stroke-width="1.4"/>
+      <path d="M352 230 Q352 204 360 188" stroke-width="1.1"/>
+      <path d="M332 230 Q330 212 322 198" stroke-width=".9"/>
+      <path d="M344 178 q-4 -9 0 -15" stroke-width="1.2"/>
+      <path d="M360 188 q4 -8 6 -12" stroke-width="1"/>
+    </g>
+
+    <rect width="360" height="240" filter="url(#sunset-grain)" opacity=".8"/>
+  </g>
+</svg>
