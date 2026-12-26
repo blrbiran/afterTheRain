@@ -39,6 +39,7 @@ export const jaPoems: Poem[] = [
       "露にぬれつつ",
     ],
     source: "『後撰和歌集』秋中302",
+    background: "『後撰和歌集』秋中に収められた歌。秋の田の刈り穂を納める仮庵の苫が粗いので、衣の袖が夜露に濡れてしまう、と収穫の秋の野営を詠んでいる。",
     scene: "field",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -56,7 +57,8 @@ export const jaPoems: Poem[] = [
       "天の香具山",
     ],
     source: "『新古今和歌集』夏175",
-    scene: "spring",
+    background: "『新古今和歌集』夏に収められた歌。春が過ぎて夏が来たらしいと、白い衣を干すという天の香具山を仰いで初夏の訪れを詠んでいる。",
+    scene: "mountain",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
     ],
@@ -73,6 +75,7 @@ export const jaPoems: Poem[] = [
       "雪は降りつつ",
     ],
     source: "『新古今和歌集』冬675",
+    background: "『新古今和歌集』冬に収められた歌。田子の浦に出て眺めると、白妙の富士の高嶺に今も雪が降り続いている、と雪の富士を詠んでいる。",
     scene: "snow",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -90,6 +93,7 @@ export const jaPoems: Poem[] = [
       "秋は悲しき",
     ],
     source: "『古今和歌集』秋上215",
+    background: "『古今和歌集』秋上に収められた歌。奥山で紅葉を踏み分けて鳴く鹿の声を聞くと、秋の悲しさがひとしお身にしみる、と詠んでいる。",
     scene: "autumn",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -107,6 +111,7 @@ export const jaPoems: Poem[] = [
       "夜ぞふけにける",
     ],
     source: "『新古今和歌集』冬620",
+    background: "『新古今和歌集』冬に収められた歌。かささぎの渡す橋に置く霜の白さを見れば、夜はすっかり更けてしまったのだなあ、と冬の夜の霜を詠んでいる。",
     scene: "snow",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -124,6 +129,7 @@ export const jaPoems: Poem[] = [
       "出でし月かも",
     ],
     source: "『古今和歌集』羇旅406",
+    background: "『古今和歌集』羇旅に収められた歌。大空を振り仰ぐと、春日の三笠の山に出た月と同じ月が今も出ている、と月に春日を重ねて詠んでいる。",
     scene: "moon",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -141,6 +147,7 @@ export const jaPoems: Poem[] = [
       "人はいふなり",
     ],
     source: "『古今和歌集』雑下983",
+    background: "『古今和歌集』雑下に収められた歌。都の東南にあり、世を憂しと人はいう宇治山に庵を結び、静かに住んでいる、と山里の暮らしを詠んでいる。",
     scene: "mountain",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -158,6 +165,7 @@ export const jaPoems: Poem[] = [
       "ながめせしまに",
     ],
     source: "『古今和歌集』春下113",
+    background: "『古今和歌集』春下に収められた歌。春の花の色がむなしく移り変わってしまったように、我が身も世を過ごすうちに衰えてしまった、と花と自分を重ねて詠んでいる。",
     scene: "spring",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -175,6 +183,7 @@ export const jaPoems: Poem[] = [
       "あまの釣舟",
     ],
     source: "『古今和歌集』羇旅407",
+    background: "『古今和歌集』羇旅に収められた歌。わたの原の八十島を目指して舟で漕ぎ出したと、人には告げておくれ、天の釣舟よ、と旅立ちの思いを詠んでいる。",
     scene: "sea",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -192,6 +201,7 @@ export const jaPoems: Poem[] = [
       "淵となりぬる",
     ],
     source: "『後撰和歌集』恋三776",
+    background: "『後撰和歌集』恋三に収められた歌。筑波嶺の峰から落ちる男女川が水を集めて深い淵となるように、積もる恋も深い淵になった、と詠んでいる。「みなの川」に「男女」を掛けている。",
     scene: "river",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -209,6 +219,7 @@ export const jaPoems: Poem[] = [
       "雪は降りつつ",
     ],
     source: "『古今和歌集』春上21",
+    background: "『古今和歌集』春上に収められた歌。春の野に出て若菜を摘むと、わが衣手に雪が降りつつしている、と早春の野の雪を詠んでいる。",
     scene: "spring",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -226,6 +237,7 @@ export const jaPoems: Poem[] = [
       "水くくるとは",
     ],
     source: "『古今和歌集』秋下294",
+    background: "『古今和歌集』秋下に収められた歌。神代にも聞いたことがないほど、龍田川が紅葉で水をくくり染めにしている、と秋の龍田川を鮮やかに詠んでいる。",
     scene: "river",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -260,6 +272,7 @@ export const jaPoems: Poem[] = [
       "あらしといふらむ",
     ],
     source: "『古今和歌集』秋下249",
+    background: "『古今和歌集』秋下に収められた歌。山風が吹くとすぐに秋の草木がしおれるので、なるほど山風を「嵐」というのだろう、と「嵐」を山の風と解く言葉遊びで詠んでいる。",
     scene: "autumn",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -379,6 +392,7 @@ export const jaPoems: Poem[] = [
       "降れる白雪",
     ],
     source: "『古今和歌集』冬332",
+    background: "『古今和歌集』冬に収められた歌。明け方、空に残る有明の月かと見まがうほどに吉野の里に白雪が降り積もっている、と雪の白さを月にたとえて詠んでいる。",
     scene: "snow",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -396,6 +410,7 @@ export const jaPoems: Poem[] = [
       "紅葉なりけり",
     ],
     source: "『古今和歌集』秋下303",
+    background: "『古今和歌集』秋下に収められた歌。山河に風が架けた柵かと思えば、流れきれずに留まっている紅葉だった、と紅葉をしがらみに見立てて詠んでいる。",
     scene: "river",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -413,6 +428,7 @@ export const jaPoems: Poem[] = [
       "花の散るらむ",
     ],
     source: "『古今和歌集』春下84",
+    background: "『古今和歌集』春下に収められた歌。のどかな春の日差しが照るのに、落ち着いた心もなく花が散っていく、と春の桜の散りゆくさまを詠んでいる。",
     scene: "spring",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -430,6 +446,7 @@ export const jaPoems: Poem[] = [
       "香ににほひける",
     ],
     source: "『古今和歌集』春上42",
+    background: "『古今和歌集』春上に収められた歌。人の心はさてどうか分からないが、故里の花だけは昔と同じ香りで咲いている、と再訪した故里の花を詠んでいる。",
     scene: "spring",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -447,6 +464,7 @@ export const jaPoems: Poem[] = [
       "月宿るらむ",
     ],
     source: "『古今和歌集』夏166",
+    background: "『古今和歌集』夏に収められた歌。夏の夜はまだ宵のうちのようだのに明けてしまった、と短い夏の夜と月の行方を詠んでいる。",
     scene: "moon",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -464,6 +482,7 @@ export const jaPoems: Poem[] = [
       "玉ぞ散りける",
     ],
     source: "『後撰和歌集』秋中308",
+    background: "『後撰和歌集』秋中に収められた歌。白露に風がしきりに吹く秋の野では、穴に通していない真珠の玉が散らばっている、と露の玉を真珠にたとえて詠んでいる。",
     scene: "field",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -480,7 +499,8 @@ export const jaPoems: Poem[] = [
       "末の松山",
       "浪こさじとは",
     ],
-    source: "後拾遺集恋四770",
+    source: "『後拾遺和歌集』恋四770",
+    background: "『後拾遺和歌集』恋四に収められた歌。互いに袖を絞り合って末の松山を波が越さないようにと契ったのに、と変らぬ契りを松山の波に重ねて詠んでいる。",
     scene: "sea",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -515,6 +535,7 @@ export const jaPoems: Poem[] = [
       "秋はきにけり",
     ],
     source: "『拾遺和歌集』秋140",
+    background: "『拾遺和歌集』秋に収められた歌。八重葎の茂る宿は訪れる人もなく寂しいが、秋はやって来ている、と荒れた宿に秋の訪れを詠んでいる。",
     scene: "field",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -549,6 +570,7 @@ export const jaPoems: Poem[] = [
       "なほ聞えけれ",
     ],
     source: "『千載和歌集』雑上1035",
+    background: "『千載和歌集』雑上に収められた歌。滝の音は絶えて久しくなったが、その名声は流れ伝わって今も聞こえる、と音は消えても名が残ることを詠んでいる。",
     scene: "mountain",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -566,6 +588,7 @@ export const jaPoems: Poem[] = [
       "夜半の月かな",
     ],
     source: "『新古今和歌集』雑上1497",
+    background: "『新古今和歌集』雑上に収められた歌。めぐり逢って見たのかどうかも分からないうちに雲に隠れてしまった夜半の月、とつかの間の出会いを月にたとえて詠んでいる。",
     scene: "moon",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -583,6 +606,7 @@ export const jaPoems: Poem[] = [
       "天の橋立",
     ],
     source: "『金葉和歌集』雑上586",
+    background: "『金葉和歌集』雑上に収められた歌。大江山を越えていく野の道が遠いので、まだ天の橋立を踏みもせず便りも見ていない、と「ふみ」に「踏み」と「文」を掛けて詠んでいる。",
     scene: "mountain",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -600,6 +624,7 @@ export const jaPoems: Poem[] = [
       "瀬々の網代木",
     ],
     source: "『千載和歌集』冬419",
+    background: "『千載和歌集』冬に収められた歌。明け方の宇治川に立つ川霧が絶え絶えに晴れ、瀬ごとの網代木が現れては渡っていく、と霧の朝の宇治川を詠んでいる。",
     scene: "river",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -616,7 +641,8 @@ export const jaPoems: Poem[] = [
       "龍田の川の",
       "錦なりけり",
     ],
-    source: "後拾遺集秋下366",
+    source: "『後拾遺和歌集』秋下366",
+    background: "『後拾遺和歌集』秋下に収められた歌。嵐が吹く三室の山の紅葉は、龍田川の水に映って錦のようになっている、と紅葉の美しさを詠んでいる。",
     scene: "autumn",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -633,7 +659,8 @@ export const jaPoems: Poem[] = [
       "いづくも同じ",
       "秋の夕暮",
     ],
-    source: "後拾遺集秋上333",
+    source: "『後拾遺和歌集』秋上333",
+    background: "『後拾遺和歌集』秋上に収められた歌。寂しさに耐えかねて宿を立ち出でて眺めると、どこも同じ秋の夕暮れだった、と秋の夕暮れのもの悲しさを詠んでいる。",
     scene: "sunset",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -685,6 +712,7 @@ export const jaPoems: Poem[] = [
       "須磨の関守",
     ],
     source: "『金葉和歌集』冬288",
+    background: "『金葉和歌集』冬に収められた歌。淡路島に通う千鳥の鳴き声を聞くたび、須磨の関守は幾夜寝覚めしたことだろう、と千鳥の声と須磨の関守を結びつけて詠んでいる。",
     scene: "sea",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -719,6 +747,7 @@ export const jaPoems: Poem[] = [
       "月ぞ残れる",
     ],
     source: "『千載和歌集』夏161",
+    background: "『千載和歌集』夏に収められた歌。ほととぎすが鳴いた方角を眺めると、ただ有明の月だけが残っていた、と鳴き声が去った後の夜明けを詠んでいる。",
     scene: "moon",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -736,6 +765,7 @@ export const jaPoems: Poem[] = [
       "秋の夕暮",
     ],
     source: "『新古今和歌集』秋下491",
+    background: "『新古今和歌集』秋下に収められた歌。村雨の露もまだ乾かない槙の葉から霧が立ちのぼる秋の夕暮れ、と雨上がりの秋の夕景を詠んでいる。",
     scene: "rain",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -753,6 +783,7 @@ export const jaPoems: Poem[] = [
       "綱手かなしも",
     ],
     source: "『新勅撰和歌集』羇旅525",
+    background: "『新勅撰和歌集』羇旅に収められた歌。世の中がずっとこのまま変わらず続けばよいのに、と渚を漕ぐ海士の小舟の綱手を引く姿に寄せて詠んでいる。",
     scene: "sea",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -770,6 +801,7 @@ export const jaPoems: Poem[] = [
       "衣うつなり",
     ],
     source: "『新古今和歌集』秋下483",
+    background: "『新古今和歌集』秋下に収められた歌。吉野の山に秋風が吹き、夜更けに故郷の里が寒くなって衣を打つ音が聞こえる、と秋の吉野を詠んでいる。",
     scene: "autumn",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -787,6 +819,7 @@ export const jaPoems: Poem[] = [
       "我が身なりけり",
     ],
     source: "『新勅撰和歌集』雑一1052",
+    background: "『新勅撰和歌集』雑一に収められた歌。花を誘う嵐の庭の雪のように散るのは花ではなく、我が身が老いていくことだ、と花と我が身を重ねて詠んでいる。",
     scene: "spring",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -804,6 +837,7 @@ export const jaPoems: Poem[] = [
       "身もこがれつつ",
     ],
     source: "『新勅撰和歌集』恋三849",
+    background: "『新勅撰和歌集』恋三に収められた歌。来ない人を待つ間、松帆の浦の夕凪に焼く藻塩のように身も焦がれる思いでいる、と「藻塩」と「身もこがれ」を掛けて詠んでいる。",
     scene: "sunset",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -821,6 +855,7 @@ export const jaPoems: Poem[] = [
       "しるしなりける",
     ],
     source: "『新勅撰和歌集』夏192",
+    background: "『新勅撰和歌集』夏に収められた歌。風がそよぐ楢の小川の夕暮れ時、川で禊をする人々の姿に夏の訪れを見て詠んでいる。",
     scene: "river",
     refs: [
       "https://ja.wikisource.org/wiki/%E5%B0%8F%E5%80%89%E7%99%BE%E4%BA%BA%E4%B8%80%E9%A6%96",
@@ -837,7 +872,7 @@ export const jaPoems: Poem[] = [
     ],
     source: "『蛙合』",
     year: "1686年",
-    background: "貞享3年（1686年）刊の『蛙合』に収められ、深川の芭蕉庵で行われた蛙の句合に関わる句とされる。蕉風俳諧を象徴する一句。",
+    background: "貞享3年（1686年）刊の『蛙合』に収められ、深川の芭蕉庵で行われた蛙の句合に関わる句。古池に蛙が飛び込む水音を詠み、蕉風俳諧を確立した句とされる。",
     scene: "river",
     refs: [
       "https://ja.wikipedia.org/wiki/%E5%8F%A4%E6%B1%A0%E3%82%84%E8%9B%99%E9%A3%9B%E3%81%B3%E3%81%93%E3%82%80%E6%B0%B4%E3%81%AE%E9%9F%B3",
@@ -855,7 +890,7 @@ export const jaPoems: Poem[] = [
     ],
     source: "『おくのほそ道』",
     year: "1689年",
-    background: "元禄2年（1689年）、『おくのほそ道』の旅で訪れた立石寺（山寺）で詠まれた句。",
+    background: "元禄2年（1689年）、『おくのほそ道』の旅で出羽国の立石寺（山寺）に参詣した際に詠まれた句。岩にしみ入る蝉の声によって山中の静けさを表している。",
     scene: "mountain",
     refs: [
       "https://ja.wikipedia.org/wiki/%E9%96%91%E3%81%95%E3%82%84%E5%B2%A9%E3%81%AB%E3%81%97%E3%81%BF%E5%85%A5%E3%82%8B%E8%9D%89%E3%81%AE%E5%A3%B0",
@@ -873,7 +908,7 @@ export const jaPoems: Poem[] = [
     ],
     source: "『おくのほそ道』",
     year: "1689年",
-    background: "元禄2年（1689年）、『おくのほそ道』の旅で最上川を下る途中に詠まれた句。",
+    background: "元禄2年（1689年）、『おくのほそ道』の旅で最上川を下る際に詠まれた句。降り続く五月雨の水を集めた最上川の速さを詠んでいる。",
     scene: "rain",
     refs: [
       "https://ja.wikipedia.org/wiki/%E3%81%8A%E3%81%8F%E3%81%AE%E3%81%BB%E3%81%9D%E9%81%93",
@@ -919,7 +954,7 @@ export const jaPoems: Poem[] = [
     ],
     source: "『おくのほそ道』",
     year: "1689年",
-    background: "元禄2年（1689年）、『おくのほそ道』の旅の途中、日光で詠まれた句。",
+    background: "元禄2年（1689年）、『おくのほそ道』の旅で日光を訪れた際に詠まれた句。青葉若葉の照り映える日の光を「あらたふと」と讃えている。",
     scene: "mountain",
     refs: [
       "https://ja.wikipedia.org/wiki/%E3%81%8A%E3%81%8F%E3%81%AE%E3%81%BB%E3%81%9D%E9%81%93",
@@ -936,7 +971,7 @@ export const jaPoems: Poem[] = [
     ],
     source: "『おくのほそ道』",
     year: "1689年",
-    background: "元禄2年（1689年）、『おくのほそ道』の旅で出雲崎から佐渡島を望んで詠まれた句。",
+    background: "元禄2年（1689年）、『おくのほそ道』の旅で出雲崎から佐渡島を望んで詠まれた句。荒れた海の上に天の川が佐渡へ渡るように見える情景を詠む。",
     scene: "sea",
     refs: [
       "https://ja.wikipedia.org/wiki/%E3%81%8A%E3%81%8F%E3%81%AE%E3%81%BB%E3%81%9D%E9%81%93",
@@ -954,7 +989,7 @@ export const jaPoems: Poem[] = [
     ],
     source: "『おくのほそ道』",
     year: "1689年",
-    background: "元禄2年（1689年）、『おくのほそ道』の旅で那谷寺を訪れた際に詠まれた句。",
+    background: "元禄2年（1689年）、『おくのほそ道』の旅で那谷寺を訪れた際に詠まれた句。石山の石よりも白い秋の風を感じ取っている。",
     scene: "autumn",
     refs: [
       "https://ja.wikipedia.org/wiki/%E3%81%8A%E3%81%8F%E3%81%AE%E3%81%BB%E3%81%9D%E9%81%93",
@@ -984,7 +1019,7 @@ export const jaPoems: Poem[] = [
       "子どもかな",
     ],
     year: "1814年",
-    background: "文化11年（1814年）早春、結婚を控えた52歳の頃の作とされる。雪解けの喜びを詠んだ句。",
+    background: "文化11年（1814年）早春、結婚を控えた52歳の頃の作とされる。雪が解けて村中に子どもたちが遊びに出てくる、明るい春の情景を詠んでいる。",
     scene: "snow",
     refs: [
       "https://ja.wikipedia.org/wiki/%E5%B0%8F%E6%9E%97%E4%B8%80%E8%8C%B6",
@@ -1017,7 +1052,7 @@ export const jaPoems: Poem[] = [
     ],
     source: "『おらが春』",
     year: "1819年",
-    background: "『おらが春』の巻頭に置かれた句で、書名はこの句に由来する。同書は一茶が文政2年（1819年）の一年を綴った俳諧俳文集。",
+    background: "『おらが春』の巻頭に置かれた句で、書名はこの句に由来する。同書は一茶が文政2年（1819年）の一年間の出来事を綴った俳諧俳文集。",
     scene: "spring",
     refs: [
       "https://ja.wikipedia.org/wiki/%E3%81%8A%E3%82%89%E3%81%8C%E6%98%A5",
@@ -1049,7 +1084,7 @@ export const jaPoems: Poem[] = [
     ],
     source: "『海南新聞』（1895年11月8日）",
     year: "1895年",
-    background: "1895年（明治28年）の奈良旅行で法隆寺を訪れた際に詠んだ句。子規の代表作の一つ。",
+    background: "1895年（明治28年）の奈良旅行で法隆寺を訪れた際の句。法隆寺の茶店で柿を食べ、鐘が鳴るのを聞く場面を詠んでいる。",
     scene: "autumn",
     refs: [
       "https://ja.wikipedia.org/wiki/%E6%9F%BF%E3%81%8F%E3%81%B8%E3%81%B0%E9%90%98%E3%81%8C%E9%B3%B4%E3%82%8B%E3%81%AA%E3%82%8A%E6%B3%95%E9%9A%86%E5%AF%BA",
@@ -1078,8 +1113,8 @@ export const jaPoems: Poem[] = [
       "つるべ取られて",
       "もらい水",
     ],
-    background: "35歳のときの作とされ、のちに「朝顔や」と詠み直された。",
-    scene: "autumn",
+    background: "朝顔の蔓が井戸の釣瓶に絡みついたので、隣の家へ水をもらいに行くという場面を詠んだ句。35歳のときの作とされ、のちに「朝顔や」と詠み直された。",
+    scene: "field",
     refs: [
       "https://ja.wikipedia.org/wiki/%E5%8A%A0%E8%B3%80%E5%8D%83%E4%BB%A3%E5%A5%B3",
     ],

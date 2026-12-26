@@ -52,6 +52,7 @@
     </filter>
   </defs>
 
+  <rect width="360" height="180" fill="#f6f2ea"/>
   <g mask="url(#moon-mask)">
     <rect width="360" height="180" fill="url(#moon-sky)"/>
 

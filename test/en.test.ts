@@ -142,3 +142,53 @@ test("英文诗保留 v0.3 现有 5 首原文、标题与作者", () => {
     assert.deepEqual(found.lines, exp.lines);
   }
 });
+
+test("英文诗 background 数量与内容合格", () => {
+  const withBackground = enPoems.filter((poem) => poem.background);
+  assert.ok(withBackground.length >= 25, `only ${withBackground.length} with background`);
+  for (const poem of enPoems) {
+    if (poem.background === undefined) {
+      continue;
+    }
+    assert.ok(poem.background.trim().length > 0, poem.id);
+    assert.ok(
+      !/维基百科|维基文库|Wikipedia|该页注明|将其列为|该列|代表作之一|的代表作/i.test(
+        poem.background,
+      ),
+      `${poem.id} background contains forbidden filler`,
+    );
+    const sentences = poem.background.match(/[.!?](?=\s|$)/g) ?? [];
+    assert.ok(
+      sentences.length >= 1 && sentences.length <= 3,
+      `${poem.id} background has ${sentences.length} sentences`,
+    );
+  }
+});
+
+test("英文诗 refs 为可读 http(s) 页面，不含 JSON/raw/api 数据文件", () => {
+  for (const poem of enPoems) {
+    assert.ok(poem.refs.length >= 1, `${poem.id} refs`);
+    for (const ref of poem.refs) {
+      assert.match(ref, /^https?:\/\//, `${poem.id} ref ${ref}`);
+      assert.ok(
+        !/(\/raw(\/|\?|$)|raw\.githubusercontent|\/api(\/|\?|$)|\.json($|\?)|github\.com)/i.test(
+          ref,
+        ),
+        `${poem.id} ref is a raw/data URL: ${ref}`,
+      );
+    }
+  }
+});
+
+test("英文诗 year 不含中文或日文字符", () => {
+  for (const poem of enPoems) {
+    if (poem.year === undefined) {
+      continue;
+    }
+    assert.ok(
+      !/[\u3000-\u9fff\uff00-\uffef]/.test(poem.year),
+      `${poem.id} year has CJK characters: ${poem.year}`,
+    );
+    assert.match(poem.year, /^(c\. )?\d{4}$/, `${poem.id} year format: ${poem.year}`);
+  }
+});

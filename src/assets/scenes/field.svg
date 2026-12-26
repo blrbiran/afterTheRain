@@ -40,6 +40,7 @@
     </filter>
   </defs>
 
+  <rect width="360" height="180" fill="#f6f2ea"/>
   <g mask="url(#field-mask)">
     <rect width="360" height="180" fill="url(#field-sky)"/>
 

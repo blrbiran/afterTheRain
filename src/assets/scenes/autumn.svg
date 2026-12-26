@@ -38,6 +38,7 @@
     </g>
   </defs>
 
+  <rect width="360" height="180" fill="#f6f2ea"/>
   <g mask="url(#autumn-mask)">
     <rect width="360" height="180" fill="url(#autumn-sky)"/>
     <g fill="#faf1df" opacity=".55" filter="url(#autumn-blur-sm)">

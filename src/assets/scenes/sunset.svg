@@ -47,6 +47,7 @@
     </filter>
   </defs>
 
+  <rect width="360" height="180" fill="#f6f2ea"/>
   <g mask="url(#sunset-mask)">
     <rect width="360" height="180" fill="url(#sunset-sky)"/>
     <circle cx="250" cy="88" r="64" fill="url(#sunset-glow)"/>

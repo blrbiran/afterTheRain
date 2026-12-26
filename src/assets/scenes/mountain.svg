@@ -37,6 +37,7 @@
     </filter>
   </defs>
 
+  <rect width="360" height="180" fill="#f6f2ea"/>
   <g mask="url(#mtn-mask)">
     <rect width="360" height="180" fill="url(#mtn-sky)"/>
     <circle cx="298" cy="38" r="30" fill="#f4e2b8" opacity=".45" filter="url(#mtn-blur)"/>
