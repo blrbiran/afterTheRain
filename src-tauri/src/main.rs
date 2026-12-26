@@ -1,10 +1,11 @@
-use std::ptr::NonNull;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
-use block2::RcBlock;
-use objc2_app_kit::{NSWorkspace, NSWorkspaceSessionDidBecomeActiveNotification};
-use objc2_foundation::NSNotification;
+use objc2::rc::Retained;
+use objc2::{define_class, msg_send, sel, AnyThread, DefinedClass};
+use objc2_foundation::{
+    ns_string, NSDistributedNotificationCenter, NSNotification, NSObject, NSObjectProtocol,
+};
 use tauri::{
     image::Image,
     menu::{CheckMenuItem, Menu, MenuItem},
@@ -33,17 +34,54 @@ fn show_card_on_unlock(app: &AppHandle) {
     }
 }
 
-fn observe_unlock(app: AppHandle, paused: Arc<AtomicBool>) {
-    let center = NSWorkspace::sharedWorkspace().notificationCenter();
-    let block = RcBlock::new(move |_notification: NonNull<NSNotification>| {
-        if !paused.load(Ordering::SeqCst) {
-            show_card_on_unlock(&app);
+struct UnlockObserverIvars {
+    app: AppHandle,
+    paused: Arc<AtomicBool>,
+}
+
+define_class!(
+    // SAFETY: `NSObject` 没有子类化要求，`UnlockObserver` 也没有实现 `Drop`。
+    #[unsafe(super = NSObject)]
+    #[ivars = UnlockObserverIvars]
+    struct UnlockObserver;
+
+    // SAFETY: `NSObjectProtocol` 没有安全要求。
+    unsafe impl NSObjectProtocol for UnlockObserver {}
+
+    impl UnlockObserver {
+        // SAFETY: 选择器与参数签名和通知中心发送的通知一致。
+        #[unsafe(method(screenIsUnlocked:))]
+        fn screen_is_unlocked(&self, _notification: &NSNotification) {
+            let ivars = self.ivars();
+            if !ivars.paused.load(Ordering::SeqCst) {
+                show_card_on_unlock(&ivars.app);
+            }
         }
-    });
-    let name = unsafe { NSWorkspaceSessionDidBecomeActiveNotification };
-    unsafe {
-        center.addObserverForName_object_queue_usingBlock(Some(name), None, None, &block);
     }
+);
+
+impl UnlockObserver {
+    fn new(app: AppHandle, paused: Arc<AtomicBool>) -> Retained<Self> {
+        let this = Self::alloc().set_ivars(UnlockObserverIvars { app, paused });
+        // SAFETY: `NSObject` 的 `init` 签名正确。
+        unsafe { msg_send![super(this), init] }
+    }
+}
+
+fn observe_unlock(app: AppHandle, paused: Arc<AtomicBool>) {
+    let center = NSDistributedNotificationCenter::defaultCenter();
+    let observer = UnlockObserver::new(app, paused);
+    let name = ns_string!("com.apple.screenIsUnlocked");
+    unsafe {
+        center.addObserver_selector_name_object(
+            &observer,
+            sel!(screenIsUnlocked:),
+            Some(name),
+            None,
+        );
+    }
+    // 通知中心不持有观察者，注册后让它一直存活到进程结束。
+    std::mem::forget(observer);
 }
 
 fn main() {
