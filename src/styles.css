@@ -35,6 +35,12 @@ body {
   color: #3a3a36;
 }
 
+.poem {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .head {
   display: flex;
   align-items: baseline;
@@ -63,4 +69,30 @@ body {
   text-align: center;
   white-space: nowrap;
   color: #45443f;
+}
+
+.next {
+  align-self: center;
+  padding: 4px 14px;
+  border: 1px solid #d6cdbb;
+  border-radius: 999px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #7a7468;
+  cursor: pointer;
+}
+
+.next:hover {
+  background: #efe9dc;
+}
+
+.next:active {
+  background: #e6dfd0;
+}
+
+.next:focus-visible {
+  outline: 1px solid #b8ae99;
+  outline-offset: 2px;
 }
