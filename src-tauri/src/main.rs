@@ -1053,6 +1053,56 @@ mod tests {
     }
 
     #[test]
+    fn 窗口已显示时改尺寸按窗口所在屏限制和重锚而不是鼠标屏() {
+        // 屏 A：卡片当前所在屏（可见 1800x1130）
+        let screen_a = ScreenRect {
+            x: 0.0,
+            y: 0.0,
+            width: 1800.0,
+            height: 1130.0,
+        };
+        // 屏 B：鼠标后来移到的副屏（负坐标，可见高 700）
+        let screen_b = ScreenRect {
+            x: -1200.0,
+            y: -100.0,
+            width: 1200.0,
+            height: 700.0,
+        };
+        // 已显示：鼠标在 B 仍选窗口所在的 A
+        assert_eq!(
+            fit_visible_frame(true, Some(screen_a), Some(screen_b)),
+            Some(screen_a)
+        );
+        // 隐藏→显示：仍按鼠标所在屏 B
+        assert_eq!(
+            fit_visible_frame(false, Some(screen_a), Some(screen_b)),
+            Some(screen_b)
+        );
+        // 已显示但取不到窗口屏时回退鼠标屏
+        assert_eq!(
+            fit_visible_frame(true, None, Some(screen_b)),
+            Some(screen_b)
+        );
+
+        // 在 A 上改尺寸：长内容 1200 clamp 到 1130-48=1082，右下 24pt 锚点在 A
+        let on_a = card_placement(1200.0, 360.0, screen_a);
+        assert_eq!(on_a.height, 1082.0);
+        assert_eq!((on_a.x, on_a.y), (1416.0, 24.0));
+        // 若错误按鼠标所在的 B 计算，会被 clamp 到 652 并移到负坐标副屏 B
+        let on_b = card_placement(1200.0, 360.0, screen_b);
+        assert_eq!(on_b.height, 652.0);
+        assert_eq!((on_b.x, on_b.y), (-384.0, -76.0));
+        // 已显示时实际选择 A 上计算：短内容按自然高度，锚点仍在 A 右下 24pt
+        let placement = card_placement(
+            400.0,
+            360.0,
+            fit_visible_frame(true, Some(screen_a), Some(screen_b)).unwrap(),
+        );
+        assert_eq!(placement.height, 400.0);
+        assert_eq!((placement.x, placement.y), (1416.0, 24.0));
+    }
+
+    #[test]
     fn 上下相邻屏幕交界处只选中一块且选对() {
         // Cocoa 非翻转坐标：下方屏 A（y 0..900）与上方屏 B（y 900..1800）。
         // 交界 y = 900 是 A 的上边界（算在内），是 B 的下边界（不算在内）。
