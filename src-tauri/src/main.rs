@@ -1,9 +1,10 @@
 use std::fs::{File, OpenOptions};
 use std::os::unix::fs::OpenOptionsExt;
 use std::os::unix::io::AsRawFd;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use objc2::rc::Retained;
 use objc2::{define_class, msg_send, sel, AnyThread, DefinedClass};
@@ -21,6 +22,7 @@ use tauri::{
 
 const LOCK_EX: i32 = 2;
 const LOCK_NB: i32 = 4;
+const LOCK_UN: i32 = 8;
 
 const CS_DARWIN_USER_TEMP_DIR: i32 = 65537;
 
@@ -40,6 +42,11 @@ fn instance_lock_file_name(uid: u32) -> String {
     format!("guoyu-app.guoyu.mac-{uid}.lock")
 }
 
+/// 主实例完成观察者注册并进入事件循环后持有的就绪锁，供后启动实例等待。
+fn instance_ready_file_name(uid: u32) -> String {
+    format!("guoyu-app.guoyu.mac-{uid}.ready.lock")
+}
+
 /// macOS 按用户分配的临时目录，不随 shell 的 TMPDIR 环境变量漂移。
 fn user_temp_dir() -> Option<PathBuf> {
     let mut buffer = vec![0u8; 1024];
@@ -57,37 +64,148 @@ fn user_temp_dir() -> Option<PathBuf> {
     String::from_utf8(buffer).ok().map(PathBuf::from)
 }
 
-fn instance_lock_path() -> PathBuf {
-    let uid = unsafe { getuid() };
+fn instance_lock_path_for(file_name: String) -> PathBuf {
     let directory = user_temp_dir().unwrap_or_else(|| PathBuf::from("/tmp"));
-    directory.join(instance_lock_file_name(uid))
+    directory.join(file_name)
 }
 
+fn instance_lock_path() -> PathBuf {
+    let uid = unsafe { getuid() };
+    instance_lock_path_for(instance_lock_file_name(uid))
+}
+
+fn instance_ready_lock_path() -> PathBuf {
+    let uid = unsafe { getuid() };
+    instance_lock_path_for(instance_ready_file_name(uid))
+}
+
+#[derive(Debug)]
 enum InstanceLock {
     Acquired(File),
     Held,
-    Unavailable,
 }
 
-/// 用 POSIX `flock` 做非阻塞互斥。进程退出或崩溃时内核自动释放锁，
-/// 锁文件本身留在临时目录也不会造成无法启动的陈旧状态。
-fn try_acquire_instance_lock() -> InstanceLock {
-    let path = instance_lock_path();
-    let file = match OpenOptions::new()
+#[derive(Debug, PartialEq, Eq)]
+enum FlockStatus {
+    Acquired,
+    Held,
+    Retry,
+    Failed(i32),
+}
+
+/// 只有 WouldBlock 才表示别的实例正持锁；EINTR 重试；其它错误必须显式报错，
+/// 既不能误当成“已有实例”直接退出，也不能吞掉后放行第二个实例。
+fn classify_flock_error(errno: i32) -> FlockStatus {
+    match std::io::Error::from_raw_os_error(errno).kind() {
+        std::io::ErrorKind::WouldBlock => FlockStatus::Held,
+        std::io::ErrorKind::Interrupted => FlockStatus::Retry,
+        _ => FlockStatus::Failed(errno),
+    }
+}
+
+fn flock_fd(fd: i32) -> FlockStatus {
+    loop {
+        let result = unsafe { flock(fd, LOCK_EX | LOCK_NB) };
+        if result == 0 {
+            return FlockStatus::Acquired;
+        }
+        let errno = std::io::Error::last_os_error()
+            .raw_os_error()
+            .unwrap_or_default();
+        match classify_flock_error(errno) {
+            FlockStatus::Retry => continue,
+            status => return status,
+        }
+    }
+}
+
+fn open_lock_file(path: &Path) -> Result<File, String> {
+    OpenOptions::new()
         .create(true)
         .read(true)
         .write(true)
         .mode(0o600)
         .open(path)
-    {
-        Ok(file) => file,
-        Err(_) => return InstanceLock::Unavailable,
-    };
-    let acquired = unsafe { flock(file.as_raw_fd(), LOCK_EX | LOCK_NB) } == 0;
-    if acquired {
-        InstanceLock::Acquired(file)
-    } else {
-        InstanceLock::Held
+        .map_err(|error| format!("无法打开实例锁文件：{error}"))
+}
+
+/// 用 POSIX `flock` 做非阻塞互斥。进程退出或崩溃时内核自动释放锁，
+/// 锁文件本身留在临时目录也不会造成无法启动的陈旧状态。
+/// 打开或加锁的非忙碌错误会返回 Err，由 main 明确报错并退出。
+fn try_acquire_instance_lock_at(path: &Path) -> Result<InstanceLock, String> {
+    let file = open_lock_file(path)?;
+    match flock_fd(file.as_raw_fd()) {
+        FlockStatus::Acquired => Ok(InstanceLock::Acquired(file)),
+        FlockStatus::Held => Ok(InstanceLock::Held),
+        FlockStatus::Failed(errno) => Err(format!("实例锁加锁失败（errno {errno}）")),
+        FlockStatus::Retry => unreachable!("flock_fd 会内部重试 EINTR"),
+    }
+}
+
+fn try_acquire_instance_lock() -> Result<InstanceLock, String> {
+    try_acquire_instance_lock_at(&instance_lock_path())
+}
+
+/// 主实例在事件循环运行后取得就绪锁。短暂的 Held 只可能来自后启动实例的探测，
+/// 稍等重试即可；其它错误显式返回。
+fn acquire_ready_lock_at(path: &Path) -> Result<File, String> {
+    let deadline = Instant::now() + Duration::from_secs(2);
+    loop {
+        let file = open_lock_file(path)?;
+        match flock_fd(file.as_raw_fd()) {
+            FlockStatus::Acquired => return Ok(file),
+            FlockStatus::Held => {
+                drop(file);
+                if Instant::now() >= deadline {
+                    return Err("实例就绪锁被长时间占用".to_string());
+                }
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            FlockStatus::Failed(errno) => {
+                return Err(format!("实例就绪锁加锁失败（errno {errno}）"));
+            }
+            FlockStatus::Retry => unreachable!("flock_fd 会内部重试 EINTR"),
+        }
+    }
+}
+
+/// 后启动实例等待主实例进入事件循环并持有就绪锁；看到 Held 才发送显示请求，
+/// 避免通知早于主实例观察者/事件循环就绪而丢失。返回 Ok(false) 表示超时。
+fn wait_for_primary_ready_at(path: &Path, timeout: Duration) -> Result<bool, String> {
+    let deadline = Instant::now() + timeout;
+    loop {
+        let file = open_lock_file(path)?;
+        match flock_fd(file.as_raw_fd()) {
+            FlockStatus::Held => return Ok(true),
+            FlockStatus::Acquired => {
+                let _ = unsafe { flock(file.as_raw_fd(), LOCK_UN) };
+                drop(file);
+            }
+            FlockStatus::Failed(errno) => {
+                return Err(format!("实例就绪锁探测失败（errno {errno}）"));
+            }
+            FlockStatus::Retry => unreachable!("flock_fd 会内部重试 EINTR"),
+        }
+        if Instant::now() >= deadline {
+            return Ok(false);
+        }
+        std::thread::sleep(Duration::from_millis(25));
+    }
+}
+
+fn mark_instance_ready() {
+    if INSTANCE_READY_MARKED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    match acquire_ready_lock_at(&instance_ready_lock_path()) {
+        Ok(file) => {
+            // 就绪锁需要保持到进程结束；进程退出或崩溃时由内核释放。
+            std::mem::forget(file);
+        }
+        Err(message) => {
+            eprintln!("过雨启动失败：{message}");
+            std::process::exit(1);
+        }
     }
 }
 
@@ -194,6 +312,7 @@ fn position_and_show(window: &WebviewWindow) {
 
 static FRONTEND_READY: AtomicBool = AtomicBool::new(false);
 static SHOW_PENDING: AtomicBool = AtomicBool::new(false);
+static INSTANCE_READY_MARKED: AtomicBool = AtomicBool::new(false);
 
 const CARD_WIDTH: f64 = 360.0;
 
@@ -357,12 +476,32 @@ fn observe_unlock(app: AppHandle, paused: Arc<AtomicBool>) {
 fn main() {
     // 先占实例锁再创建 Tauri 应用；拿不到锁说明同一身份的实例已在运行。
     let _instance_lock = match try_acquire_instance_lock() {
-        InstanceLock::Acquired(file) => Some(file),
-        InstanceLock::Held => {
-            notify_existing_instance();
-            return;
+        Ok(InstanceLock::Acquired(file)) => Some(file),
+        Ok(InstanceLock::Held) => {
+            // 等主实例进入事件循环并持有就绪锁后再通知，覆盖几乎同时冷启动的竞态。
+            match wait_for_primary_ready_at(
+                &instance_ready_lock_path(),
+                Duration::from_secs(5),
+            ) {
+                Ok(true) => {
+                    notify_existing_instance();
+                    return;
+                }
+                Ok(false) => {
+                    eprintln!("过雨：等待已有实例就绪超时，仍发送显示请求后退出");
+                    notify_existing_instance();
+                    return;
+                }
+                Err(message) => {
+                    eprintln!("过雨启动失败：{message}");
+                    std::process::exit(1);
+                }
+            }
         }
-        InstanceLock::Unavailable => None,
+        Err(message) => {
+            eprintln!("过雨启动失败：{message}");
+            std::process::exit(1);
+        }
     };
 
     let app = tauri::Builder::default()
@@ -429,16 +568,108 @@ fn main() {
         .build(tauri::generate_context!())
         .expect("failed to build 过雨");
 
-    app.run(|app_handle, event| {
-        if let tauri::RunEvent::Reopen { .. } = event {
-            show_card_on_reopen(app_handle);
-        }
+    app.run(|app_handle, event| match event {
+        // 先让事件循环至少跑完一轮，确保分布式通知能送达已注册的观察者，
+        // 再持有就绪锁放行后启动实例的显示请求。
+        tauri::RunEvent::MainEventsCleared => mark_instance_ready(),
+        tauri::RunEvent::Reopen { .. } => show_card_on_reopen(app_handle),
+        _ => {}
     });
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn flock_错误分类() {
+        // macOS：EWOULDBLOCK/EAGAIN = 35，EINTR = 4，EBADF = 9，ENOLCK = 77。
+        assert_eq!(classify_flock_error(35), FlockStatus::Held);
+        assert_eq!(classify_flock_error(4), FlockStatus::Retry);
+        assert_eq!(classify_flock_error(9), FlockStatus::Failed(9));
+        assert_eq!(classify_flock_error(77), FlockStatus::Failed(77));
+    }
+
+    #[test]
+    fn flock_非法描述符返回错误而不是锁被占用() {
+        match flock_fd(-1) {
+            FlockStatus::Failed(errno) => assert_ne!(errno, 0),
+            other => panic!("expected Failed, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn 锁被占用时返回已占用且释放后可重新获取() {
+        let path = std::env::temp_dir().join(format!(
+            "guoyu-lock-test-{}.lock",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_file(&path);
+
+        let first = try_acquire_instance_lock_at(&path).expect("first lock should succeed");
+        assert!(matches!(first, InstanceLock::Acquired(_)));
+        let second = try_acquire_instance_lock_at(&path).expect("second attempt should not error");
+        assert!(matches!(second, InstanceLock::Held));
+
+        drop(first);
+        let third = try_acquire_instance_lock_at(&path).expect("relock should succeed");
+        assert!(matches!(third, InstanceLock::Acquired(_)));
+        drop(third);
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn 锁文件无法打开时返回明确错误() {
+        let dir = std::env::temp_dir().join(format!(
+            "guoyu-lock-test-dir-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&dir).expect("create temp test dir");
+        let error = try_acquire_instance_lock_at(&dir).expect_err("directory path should fail");
+        assert!(error.contains("无法打开实例锁文件"), "{error}");
+        let _ = std::fs::remove_dir(&dir);
+    }
+
+    #[test]
+    fn 等待主实例就绪_持有就绪锁时立即返回() {
+        let path = std::env::temp_dir().join(format!(
+            "guoyu-ready-test-{}.lock",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_file(&path);
+
+        let ready = acquire_ready_lock_at(&path).expect("acquire ready lock");
+        let observed = wait_for_primary_ready_at(&path, Duration::from_millis(200))
+            .expect("wait should see held ready lock");
+        assert!(observed);
+        drop(ready);
+
+        let timed_out = wait_for_primary_ready_at(&path, Duration::from_millis(40))
+            .expect("unheld ready lock should time out for probe");
+        assert!(!timed_out);
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn 等待主实例就绪_未就绪时轮询直到主实例持有() {
+        let path = std::env::temp_dir().join(format!(
+            "guoyu-ready-race-test-{}.lock",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_file(&path);
+
+        let primary_path = path.clone();
+        let primary = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(60));
+            acquire_ready_lock_at(&primary_path).expect("acquire ready lock after startup")
+        });
+        let observed = wait_for_primary_ready_at(&path, Duration::from_millis(1000))
+            .expect("wait should eventually see ready lock");
+        assert!(observed);
+        let held = primary.join().expect("primary thread");
+        drop(held);
+        let _ = std::fs::remove_file(&path);
+    }
 
     #[test]
     fn 版本菜单文案() {
