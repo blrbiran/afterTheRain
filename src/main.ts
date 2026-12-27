@@ -15,6 +15,8 @@ import {
   cycleNext,
   cyclePrev,
   drawFive,
+  pagerDotStates,
+  pagerLabel,
   toggleBackground,
 } from "./selection.ts";
 import "./styles.css";
@@ -58,9 +60,20 @@ const actionsEl = document.createElement("div");
 actionsEl.className = "actions";
 actionsEl.append(aboutButton, nextButton);
 
+const pagerLabelEl = document.createElement("span");
+pagerLabelEl.className = "sr-only";
+const dotsEl = document.createElement("span");
+dotsEl.className = "dots";
+dotsEl.setAttribute("aria-hidden", "true");
+const pagerEl = document.createElement("div");
+pagerEl.className = "pager";
+pagerEl.setAttribute("role", "status");
+pagerEl.setAttribute("aria-live", "polite");
+pagerEl.append(pagerLabelEl, dotsEl);
+
 const bodyEl = document.createElement("div");
 bodyEl.className = "body";
-bodyEl.append(headEl, contentEl, sourceEl, actionsEl);
+bodyEl.append(headEl, contentEl, sourceEl, actionsEl, pagerEl);
 
 card.append(sceneEl, bodyEl);
 
@@ -113,6 +126,17 @@ function renderContent(poem: Poem) {
   aboutButton.setAttribute("aria-pressed", String(mode === "below"));
 }
 
+function renderPager() {
+  const total = draw.length;
+  const dots = pagerDotStates(index, total).map((isCurrent) => {
+    const dot = document.createElement("span");
+    dot.className = isCurrent ? "dot current" : "dot";
+    return dot;
+  });
+  dotsEl.replaceChildren(...dots);
+  pagerLabelEl.textContent = pagerLabel(language, index, total);
+}
+
 function renderPoem() {
   const poem = draw[index];
   if (!poem) {
@@ -126,6 +150,7 @@ function renderPoem() {
   aboutButton.hidden = !poem.background;
   showingBackground = defaultBackground;
   renderContent(poem);
+  renderPager();
 }
 
 function measureDesiredHeight(): number {

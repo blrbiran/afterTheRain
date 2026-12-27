@@ -12,6 +12,8 @@ import {
   cycleNext,
   cyclePrev,
   drawFive,
+  pagerDotStates,
+  pagerLabel,
   toggleBackground,
 } from "../src/selection.ts";
 
@@ -252,3 +254,34 @@ test("只加载中文和英文两种语言，没有日文数据", () => {
   }
 });
 
+test("分页提示文案随语言与当前索引变化", () => {
+  assert.equal(pagerLabel("zh", 0, 5), "第 1 首，共 5 首");
+  assert.equal(pagerLabel("zh", 2, 3), "第 3 首，共 3 首");
+  assert.equal(pagerLabel("zh", 4, 5), "第 5 首，共 5 首");
+  assert.equal(pagerLabel("en", 0, 5), "Poem 1 of 5");
+  assert.equal(pagerLabel("en", 4, 5), "Poem 5 of 5");
+  assert.equal(pagerLabel("en", 1, 7), "Poem 2 of 7");
+});
+
+test("分页圆点数量来自本轮总数，当前点唯一且不硬编码 5", () => {
+  assert.deepEqual(pagerDotStates(0, 5), [true, false, false, false, false]);
+  assert.deepEqual(pagerDotStates(2, 3), [false, false, true]);
+  assert.deepEqual(pagerDotStates(1, 7), [
+    false,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ]);
+  assert.deepEqual(pagerDotStates(0, 0), []);
+  for (const total of [1, 2, 5, 7]) {
+    for (let i = 0; i < total; i++) {
+      const states = pagerDotStates(i, total);
+      assert.equal(states.length, total);
+      assert.equal(states.filter(Boolean).length, 1);
+      assert.equal(states[i], true);
+    }
+  }
+});

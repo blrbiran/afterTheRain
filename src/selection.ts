@@ -154,3 +154,22 @@ export function backgroundMode(poem: Poem, showing: boolean): BackgroundMode {
   return "below";
 }
 
+/** 分页提示文案：中文「第 X 首，共 Y 首」，英文「Poem X of Y」。 */
+export function pagerLabel(
+  language: "zh" | "en",
+  currentIndex: number,
+  total: number,
+): string {
+  const current = currentIndex + 1;
+  return language === "zh"
+    ? `第 ${current} 首，共 ${total} 首`
+    : `Poem ${current} of ${total}`;
+}
+
+/** 每个圆点是否当前项（数组长度 = 本轮实际抽取数量 total，不硬编码 5）。 */
+export function pagerDotStates(
+  currentIndex: number,
+  total: number,
+): boolean[] {
+  return Array.from({ length: Math.max(0, total) }, (_, i) => i === currentIndex);
+}
