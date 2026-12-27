@@ -4,7 +4,6 @@ import type { Poem, Scene } from "../src/poems/types.ts";
 import {
   backgroundLabels,
   buttonLabels,
-  cardHeight,
   languageFromTag,
 } from "../src/poems/index.ts";
 import {
@@ -189,8 +188,3 @@ test("按钮文字跟着语言走", () => {
   assert.equal(backgroundLabels.en, "About");
 });
 
-test("卡片高度按语言定：中文、日文 460，英文 540", () => {
-  assert.equal(cardHeight("zh"), 460);
-  assert.equal(cardHeight("ja"), 460);
-  assert.equal(cardHeight("en"), 540);
-});

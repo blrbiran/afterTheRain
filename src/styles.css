@@ -98,7 +98,36 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  gap: 12px;
   overflow: hidden;
+}
+
+/* 窗口高度被屏幕可见范围限制时，正文可滚动、按钮仍然可达 */
+.card.scrollable .content {
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+
+.card.scrollable .content > * {
+  flex-shrink: 0;
+}
+
+.measure-wrap {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 360px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.card--measure {
+  height: auto !important;
+}
+
+.card--measure .content {
+  overflow: visible !important;
+  justify-content: flex-start !important;
 }
 
 .verses {

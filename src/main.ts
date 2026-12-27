@@ -4,7 +4,6 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   backgroundLabels,
   buttonLabels,
-  cardHeight,
   languageFromTag,
   poemsByLanguage,
   type Language,
@@ -20,6 +19,12 @@ import {
 import "./styles.css";
 
 const card = document.querySelector<HTMLElement>("#card")!;
+
+// 离屏测量容器：克隆卡片后按内容自然高度量高，不影响屏幕上的卡片。
+const measureWrap = document.createElement("div");
+measureWrap.className = "measure-wrap";
+measureWrap.setAttribute("aria-hidden", "true");
+document.body.append(measureWrap);
 
 const sceneImg = document.createElement("img");
 sceneImg.className = "scene-img";
@@ -119,23 +124,60 @@ function renderPoem() {
   renderContent(poem);
 }
 
+function measureDesiredHeight(): number {
+  const clone = card.cloneNode(true) as HTMLElement;
+  clone.removeAttribute("id");
+  clone.classList.remove("scrollable");
+  clone.classList.add("card--measure");
+  measureWrap.replaceChildren(clone);
+  const height = clone.getBoundingClientRect().height;
+  measureWrap.replaceChildren();
+  return Math.max(1, Math.ceil(height - 0.01));
+}
+
+async function layoutCard(): Promise<void> {
+  const desired = measureDesiredHeight();
+  let actual = desired;
+  try {
+    const value = await invoke<number>("fit_card_height", {
+      height: desired,
+    });
+    if (typeof value === "number" && Number.isFinite(value)) {
+      actual = value;
+    }
+  } catch {
+    actual = desired;
+  }
+  card.classList.toggle("scrollable", actual + 0.5 < desired);
+}
+
+let layoutQueue: Promise<void> = Promise.resolve();
+
+function requestLayout(): Promise<void> {
+  layoutQueue = layoutQueue.then(layoutCard, layoutCard);
+  return layoutQueue;
+}
+
 function nextPoem() {
   index = cycleNext(index, draw.length);
   renderPoem();
+  void requestLayout();
 }
 
 function previousPoem() {
   index = cyclePrev(index, draw.length);
   renderPoem();
+  void requestLayout();
 }
 
 function toggleBackgroundView() {
   const poem = draw[index];
-  if (!poem) {
+  if (!poem || !poem.background) {
     return;
   }
   showingBackground = toggleBackground(showingBackground, poem);
   renderContent(poem);
+  void requestLayout();
 }
 
 function preloadImage(url: string): Promise<void> {
@@ -162,6 +204,7 @@ async function prepareShow() {
   const urls = [...new Set(draw.map((poem) => sceneUrl(poem.scene)))];
   await Promise.all(urls.map(preloadImage));
   renderPoem();
+  await requestLayout();
   await invoke("card_ready");
 }
 
@@ -169,12 +212,12 @@ async function main() {
   const tag = await invoke<string>("system_language");
   language = languageFromTag(tag);
   pool = poemsByLanguage[language];
-  await invoke("set_card_height", { height: cardHeight(language) });
   nextButton.textContent = buttonLabels[language];
   aboutButton.textContent = backgroundLabels[language];
 
   draw = drawFive(pool, null);
   renderPoem();
+  await requestLayout();
 
   aboutButton.addEventListener("click", toggleBackgroundView);
   nextButton.addEventListener("click", nextPoem);

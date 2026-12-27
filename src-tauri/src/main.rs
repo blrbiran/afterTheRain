@@ -60,10 +60,8 @@ fn bottom_right_origin(visible: ScreenRect, window_width: f64) -> (f64, f64) {
     )
 }
 
-fn position_card_bottom_right(window: &WebviewWindow) {
-    let Some(mtm) = MainThreadMarker::new() else {
-        return;
-    };
+/// 当前鼠标所在屏幕的可见区域（已排除菜单栏和程序坞）。
+fn visible_frame_for_cursor(mtm: MainThreadMarker) -> Option<ScreenRect> {
     let cursor = NSEvent::mouseLocation();
     let screens = NSScreen::screens(mtm);
 
@@ -87,7 +85,14 @@ fn position_card_bottom_right(window: &WebviewWindow) {
     }
 
     let index = screen_index_for_point(&frames, cursor.x, cursor.y).unwrap_or(0);
-    let Some(visible) = visibles.get(index).copied() else {
+    visibles.get(index).copied()
+}
+
+fn position_card_bottom_right(window: &WebviewWindow) {
+    let Some(mtm) = MainThreadMarker::new() else {
+        return;
+    };
+    let Some(visible) = visible_frame_for_cursor(mtm) else {
         return;
     };
 
@@ -111,16 +116,36 @@ static FRONTEND_READY: AtomicBool = AtomicBool::new(false);
 static SHOW_PENDING: AtomicBool = AtomicBool::new(false);
 
 const CARD_WIDTH: f64 = 360.0;
+const MIN_CARD_HEIGHT: f64 = 200.0;
 
-/// 按语言设定卡片固定高度（启动时由前端调用一次）；宽度固定 360。
+/// 卡片高度限制在屏幕可见区域内：上下各留 24pt 边距，最小 200pt。
+fn clamp_card_height(desired: f64, visible_height: f64) -> f64 {
+    let max_height = (visible_height - 2.0 * CARD_MARGIN).max(MIN_CARD_HEIGHT);
+    desired.clamp(MIN_CARD_HEIGHT, max_height)
+}
+
+/// 按当前诗卡内容需要的高度设置卡片（宽固定 360 逻辑点），并在鼠标所在屏幕
+/// 可见范围内限制高度；若卡片已显示，改尺寸后重新锚定到右下角 24pt。
+/// 返回实际使用的高度（逻辑点），供前端判断正文是否需要滚动。
 #[tauri::command]
-fn set_card_height(app: AppHandle, height: f64) {
+async fn fit_card_height(app: AppHandle, height: f64) -> Result<f64, String> {
+    let (tx, rx) = std::sync::mpsc::channel();
     let handle = app.clone();
-    let _ = app.run_on_main_thread(move || {
+    app.run_on_main_thread(move || {
+        let actual = MainThreadMarker::new()
+            .and_then(visible_frame_for_cursor)
+            .map(|visible| clamp_card_height(height, visible.height))
+            .unwrap_or(height.max(MIN_CARD_HEIGHT));
         if let Some(window) = handle.get_webview_window("card") {
-            let _ = window.set_size(tauri::LogicalSize::new(CARD_WIDTH, height));
+            let _ = window.set_size(tauri::LogicalSize::new(CARD_WIDTH, actual));
+            if window.is_visible().unwrap_or(false) {
+                position_card_bottom_right(&window);
+            }
         }
-    });
+        let _ = tx.send(actual);
+    })
+    .map_err(|error| error.to_string())?;
+    rx.recv().map_err(|error| error.to_string())
 }
 
 /// 前端已经加载完并注册好 prepare-show 监听。
@@ -302,7 +327,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             system_language,
-            set_card_height,
+            fit_card_height,
             frontend_ready,
             card_ready
         ])
@@ -417,6 +442,21 @@ mod tests {
         // 副屏最上沿 y = 454 + 1440 = 1894。
         assert_eq!(screen_index_for_point(&frames, 3000.0, 1894.0), Some(1));
         assert_eq!(screen_index_for_point(&frames, 3000.0, 1895.0), None);
+    }
+
+    #[test]
+    fn 卡片高度按内容量限制在可见范围内() {
+        // 常见屏幕（可见高度 1040）：内容所需高度直接采用
+        assert_eq!(clamp_card_height(380.0, 1040.0), 380.0);
+        assert_eq!(clamp_card_height(752.0, 1040.0), 752.0);
+        // 超过可见范围时截到 1040 - 24*2 = 992
+        assert_eq!(clamp_card_height(1200.0, 1040.0), 992.0);
+        // 小屏可用高度 800：上限 752
+        assert_eq!(clamp_card_height(700.0, 800.0), 700.0);
+        assert_eq!(clamp_card_height(900.0, 800.0), 752.0);
+        // 很小的可见区域也不会小于最小高度上限
+        assert_eq!(clamp_card_height(900.0, 300.0), 252.0);
+        assert_eq!(clamp_card_height(100.0, 800.0), 200.0);
     }
 
     #[test]
