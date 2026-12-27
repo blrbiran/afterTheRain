@@ -212,34 +212,22 @@ test("背景说明只是诗句的补充：诗句始终可见，背景只显示�
   }
 });
 
-test("按系统首选语言归类：中文所有 Locale 归中文，其余所有语言都归英文", () => {
-  for (const tag of [
-    "zh",
-    "zh-Hans",
-    "zh-Hans-CN",
-    "zh-CN",
-    "zh-Hant",
-    "zh-Hant-TW",
-    "zh-TW",
-    "zh-HK",
-    "zh-MO",
-    "zh-SG",
-    "ZH-hans-cn",
-    " zh ",
-  ]) {
+test("前端语言映射只认 system_language 返回的 zh，其余一律英文", () => {
+  for (const tag of ["zh", "ZH", " zh "]) {
     assert.equal(languageFromTag(tag), "zh", tag);
   }
   for (const tag of [
     "en",
     "en-US",
-    "en-GB",
+    "zh-CN",
+    "zh-Hans",
+    "zh-Hant",
+    "zh-HK",
+    "zh-TW",
     "ja",
     "ja-JP",
-    "fr",
     "fr-FR",
     "de-DE",
-    "ko",
-    "es-ES",
     "",
   ]) {
     assert.equal(languageFromTag(tag), "en", tag);

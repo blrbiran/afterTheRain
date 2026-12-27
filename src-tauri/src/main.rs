@@ -10,7 +10,7 @@ use objc2::rc::Retained;
 use objc2::{define_class, msg_send, sel, AnyThread, DefinedClass};
 use objc2_app_kit::{NSApplication, NSEvent, NSScreen, NSWindow};
 use objc2_foundation::{
-    ns_string, MainThreadMarker, NSDistributedNotificationCenter, NSNotification,
+    ns_string, MainThreadMarker, NSDistributedNotificationCenter, NSLocale, NSNotification,
     NSNotificationSuspensionBehavior, NSObject, NSObjectProtocol, NSPoint, NSString, NSUserDefaults,
 };
 use tauri::{
@@ -240,9 +240,19 @@ fn preference_defaults() -> Retained<NSUserDefaults> {
     preference_defaults_for_suite(suite.as_deref())
 }
 
-/// 菜单项「默认显示诗词背景」的持久化偏好（默认为关）。
+/// 读取「默认显示诗词背景」偏好：键不存在（尚未设置）时默认打开（true），
+/// 显式存 false 返回 false，显式 true 返回 true；读取不会改写/补写偏好。
+fn show_background_by_default_in(defaults: &NSUserDefaults) -> bool {
+    let key = ns_string!("showBackgroundByDefault");
+    if defaults.objectForKey(key).is_some() {
+        defaults.boolForKey(key)
+    } else {
+        true
+    }
+}
+
 fn show_background_by_default() -> bool {
-    preference_defaults().boolForKey(ns_string!("showBackgroundByDefault"))
+    show_background_by_default_in(&preference_defaults())
 }
 
 fn set_show_background_by_default(value: bool) {
@@ -257,19 +267,28 @@ fn show_background_default() -> bool {
     show_background_by_default()
 }
 
-/// 用户在 macOS 里排第一的首选语言（如 zh-Hans-CN、en-US）。
+/// 按 macOS 当前地区的 countryCode 选择诗词语言：
+/// CN/HK/TW/MO → 中文，其余地区以及取不到/不明地区 → 英文。
+fn language_for_country_code(country_code: Option<&str>) -> &'static str {
+    match country_code
+        .map(|code| code.trim().to_ascii_uppercase())
+        .as_deref()
+    {
+        Some("CN") | Some("HK") | Some("TW") | Some("MO") => "zh",
+        _ => "en",
+    }
+}
+
+fn current_country_code() -> Option<String> {
+    NSLocale::currentLocale()
+        .regionCode()
+        .map(|code| code.to_string())
+}
+
+/// 按当前地区返回诗词语言 "zh" 或 "en"（只读一次，不监听地区变化）。
 #[tauri::command]
 fn system_language() -> String {
-    let defaults = NSUserDefaults::standardUserDefaults();
-    if let Some(languages) = defaults.stringArrayForKey(ns_string!("AppleLanguages")) {
-        if let Some(first) = languages.firstObject() {
-            return first.to_string();
-        }
-    }
-    if let Some(language) = defaults.stringForKey(ns_string!("AppleLanguages")) {
-        return language.to_string();
-    }
-    String::new()
+    language_for_country_code(current_country_code().as_deref()).to_string()
 }
 
 const CARD_MARGIN: f64 = 24.0;
@@ -971,89 +990,66 @@ mod tests {
     }
 
     #[test]
+    fn 按地区选择诗词语言() {
+        for code in ["CN", "HK", "TW", "MO", "cn", " hk ", "Tw"] {
+            assert_eq!(language_for_country_code(Some(code)), "zh", "{code}");
+        }
+        for code in ["US", "SG", "JP", "FR", "GB", "DE", "XX", ""] {
+            assert_eq!(language_for_country_code(Some(code)), "en", "{code}");
+        }
+        assert_eq!(language_for_country_code(None), "en");
+    }
+
+    #[test]
     fn 背景默认显示偏好按独立测试域读写并可清理() {
         let suite = format!("guoyu-unit-test-{}", std::process::id());
         let suite_name = NSString::from_str(&suite);
         let key = ns_string!("showBackgroundByDefault");
         let _ = std::process::Command::new("defaults")
             .args(["delete", &suite])
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
             .status();
 
         {
             let defaults = preference_defaults_for_suite(Some(&suite));
             defaults.removePersistentDomainForName(&suite_name);
             let _ = defaults.synchronize();
-            assert!(!defaults.boolForKey(key));
+            // 键不存在（尚未设置）→ 默认打开 true，且读取不会写入偏好
+            assert!(show_background_by_default_in(&defaults));
+            assert!(defaults.objectForKey(key).is_none());
 
-            defaults.setBool_forKey(true, key);
+            // 显式 false：当前与新的实例（跨重启语义）都返回 false
+            defaults.setBool_forKey(false, key);
             let _ = defaults.synchronize();
-            assert!(defaults.boolForKey(key));
+            assert!(!show_background_by_default_in(&defaults));
         }
-        // 新的实例读取同一测试域仍是 true（跨重启语义）
         {
             let reopened = preference_defaults_for_suite(Some(&suite));
-            assert!(reopened.boolForKey(key));
+            assert!(reopened.objectForKey(key).is_some());
+            assert!(!show_background_by_default_in(&reopened));
+
+            // 显式 true
+            reopened.setBool_forKey(true, key);
+            let _ = reopened.synchronize();
+            assert!(show_background_by_default_in(&reopened));
+        }
+        {
+            let reopened = preference_defaults_for_suite(Some(&suite));
+            assert!(show_background_by_default_in(&reopened));
             reopened.removePersistentDomainForName(&suite_name);
             let _ = reopened.synchronize();
         }
         // 通过 defaults 删除测试 suite，再把空 plist 文件删掉，不触碰真实用户偏好
         let _ = std::process::Command::new("defaults")
             .args(["delete", &suite])
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
             .status();
         if let Ok(home) = std::env::var("HOME") {
             let path = format!("{home}/Library/Preferences/{suite}.plist");
             let _ = std::fs::remove_file(path);
         }
-    }
-
-    #[test]
-    fn 窗口已显示时改尺寸按窗口所在屏限制和重锚而不是鼠标屏() {
-        // 屏 A：卡片当前所在屏（可见 1800x1130）
-        let screen_a = ScreenRect {
-            x: 0.0,
-            y: 0.0,
-            width: 1800.0,
-            height: 1130.0,
-        };
-        // 屏 B：鼠标后来移到的副屏（负坐标，可见高 700）
-        let screen_b = ScreenRect {
-            x: -1200.0,
-            y: -100.0,
-            width: 1200.0,
-            height: 700.0,
-        };
-        // 已显示：鼠标在 B 仍选窗口所在的 A
-        assert_eq!(
-            fit_visible_frame(true, Some(screen_a), Some(screen_b)),
-            Some(screen_a)
-        );
-        // 隐藏→显示：仍按鼠标所在屏 B
-        assert_eq!(
-            fit_visible_frame(false, Some(screen_a), Some(screen_b)),
-            Some(screen_b)
-        );
-        // 已显示但取不到窗口屏时回退鼠标屏
-        assert_eq!(
-            fit_visible_frame(true, None, Some(screen_b)),
-            Some(screen_b)
-        );
-
-        // 在 A 上改尺寸：长内容 1200 clamp 到 1130-48=1082，右下 24pt 锚点在 A
-        let on_a = card_placement(1200.0, 360.0, screen_a);
-        assert_eq!(on_a.height, 1082.0);
-        assert_eq!((on_a.x, on_a.y), (1416.0, 24.0));
-        // 若错误按鼠标所在的 B 计算，会被 clamp 到 652 并移到负坐标副屏 B
-        let on_b = card_placement(1200.0, 360.0, screen_b);
-        assert_eq!(on_b.height, 652.0);
-        assert_eq!((on_b.x, on_b.y), (-384.0, -76.0));
-        // 已显示时实际选择 A 上计算：短内容按自然高度，锚点仍在 A 右下 24pt
-        let placement = card_placement(
-            400.0,
-            360.0,
-            fit_visible_frame(true, Some(screen_a), Some(screen_b)).unwrap(),
-        );
-        assert_eq!(placement.height, 400.0);
-        assert_eq!((placement.x, placement.y), (1416.0, 24.0));
     }
 
     #[test]

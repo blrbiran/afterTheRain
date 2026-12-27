@@ -21,11 +21,11 @@ export const backgroundLabels: Record<Language, string> = {
   en: "About",
 };
 
-/** 把系统首选语言标签归到中文／英文：凡中文 Locale 都算中文，其余所有语言都算英文。 */
+/**
+ * 把 Rust `system_language` 的返回值映射到诗词语言。
+ * 地区判定已在 Rust 侧按当前 locale 的 countryCode 完成（返回 "zh"/"en"），
+ * 这里只认 "zh"，其余一律英文。
+ */
 export function languageFromTag(tag: string): Language {
-  const lower = tag.trim().toLowerCase();
-  if (lower.startsWith("zh")) {
-    return "zh";
-  }
-  return "en";
+  return tag.trim().toLowerCase() === "zh" ? "zh" : "en";
 }
