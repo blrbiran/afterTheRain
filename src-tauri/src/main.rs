@@ -1,9 +1,13 @@
+use std::fs::{File, OpenOptions};
+use std::os::unix::fs::OpenOptionsExt;
+use std::os::unix::io::AsRawFd;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use objc2::rc::Retained;
 use objc2::{define_class, msg_send, sel, AnyThread, DefinedClass};
-use objc2_app_kit::{NSEvent, NSScreen, NSWindow};
+use objc2_app_kit::{NSApplication, NSEvent, NSScreen, NSWindow};
 use objc2_foundation::{
     ns_string, MainThreadMarker, NSDistributedNotificationCenter, NSNotification,
     NSNotificationSuspensionBehavior, NSObject, NSObjectProtocol, NSPoint, NSUserDefaults,
@@ -14,6 +18,87 @@ use tauri::{
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     ActivationPolicy, AppHandle, Emitter, Manager, WebviewWindow,
 };
+
+const LOCK_EX: i32 = 2;
+const LOCK_NB: i32 = 4;
+
+const CS_DARWIN_USER_TEMP_DIR: i32 = 65537;
+
+extern "C" {
+    fn flock(fd: i32, operation: i32) -> i32;
+    fn getuid() -> u32;
+    fn confstr(name: i32, buf: *mut i8, len: usize) -> usize;
+}
+
+/// 右键菜单里的只读版本项文字，版本号来自 Tauri 打包信息（与 Info.plist 同源）。
+fn version_menu_label(version: &str) -> String {
+    format!("版本 {version}")
+}
+
+/// 同一正式应用身份在同一登录用户下共用一个实例锁；旧版本不参与这把锁。
+fn instance_lock_file_name(uid: u32) -> String {
+    format!("guoyu-app.guoyu.mac-{uid}.lock")
+}
+
+/// macOS 按用户分配的临时目录，不随 shell 的 TMPDIR 环境变量漂移。
+fn user_temp_dir() -> Option<PathBuf> {
+    let mut buffer = vec![0u8; 1024];
+    let needed = unsafe {
+        confstr(
+            CS_DARWIN_USER_TEMP_DIR,
+            buffer.as_mut_ptr() as *mut i8,
+            buffer.len(),
+        )
+    };
+    if needed == 0 || needed > buffer.len() {
+        return None;
+    }
+    buffer.truncate(needed.saturating_sub(1));
+    String::from_utf8(buffer).ok().map(PathBuf::from)
+}
+
+fn instance_lock_path() -> PathBuf {
+    let uid = unsafe { getuid() };
+    let directory = user_temp_dir().unwrap_or_else(|| PathBuf::from("/tmp"));
+    directory.join(instance_lock_file_name(uid))
+}
+
+enum InstanceLock {
+    Acquired(File),
+    Held,
+    Unavailable,
+}
+
+/// 用 POSIX `flock` 做非阻塞互斥。进程退出或崩溃时内核自动释放锁，
+/// 锁文件本身留在临时目录也不会造成无法启动的陈旧状态。
+fn try_acquire_instance_lock() -> InstanceLock {
+    let path = instance_lock_path();
+    let file = match OpenOptions::new()
+        .create(true)
+        .read(true)
+        .write(true)
+        .mode(0o600)
+        .open(path)
+    {
+        Ok(file) => file,
+        Err(_) => return InstanceLock::Unavailable,
+    };
+    let acquired = unsafe { flock(file.as_raw_fd(), LOCK_EX | LOCK_NB) } == 0;
+    if acquired {
+        InstanceLock::Acquired(file)
+    } else {
+        InstanceLock::Held
+    }
+}
+
+/// 已有实例持有锁时，通过系统分布式通知请它显示或聚焦卡片，然后本进程安静退出。
+fn notify_existing_instance() {
+    let center = NSDistributedNotificationCenter::defaultCenter();
+    let name = ns_string!("app.guoyu.mac.show-card");
+    unsafe {
+        center.postNotificationName_object_userInfo_deliverImmediately(name, None, None, true);
+    }
+}
 
 /// 用户在 macOS 里排第一的首选语言（如 zh-Hans-CN、ja-JP、en-US）。
 #[tauri::command]
@@ -190,6 +275,10 @@ fn show_card_on_reopen(app: &AppHandle) {
     let handle = app.clone();
     let _ = app.run_on_main_thread(move || {
         let _ = handle.set_activation_policy(ActivationPolicy::Accessory);
+        if let Some(mtm) = MainThreadMarker::new() {
+            #[allow(deprecated)]
+            NSApplication::sharedApplication(mtm).activateIgnoringOtherApps(true);
+        }
         if let Some(window) = handle.get_webview_window("card") {
             if window.is_visible().unwrap_or(false) {
                 let _ = window.set_focus();
@@ -223,6 +312,12 @@ define_class!(
                 show_card_on_unlock(&ivars.app);
             }
         }
+
+        // SAFETY: 选择器与参数签名和通知中心发送的通知一致。
+        #[unsafe(method(showCardRequested:))]
+        fn show_card_requested(&self, _notification: &NSNotification) {
+            show_card_on_reopen(&self.ivars().app);
+        }
     }
 );
 
@@ -238,11 +333,19 @@ fn observe_unlock(app: AppHandle, paused: Arc<AtomicBool>) {
     let center = NSDistributedNotificationCenter::defaultCenter();
     let observer = UnlockObserver::new(app, paused);
     let name = ns_string!("com.apple.screenIsUnlocked");
+    let reopen_name = ns_string!("app.guoyu.mac.show-card");
     unsafe {
         center.addObserver_selector_name_object_suspensionBehavior(
             &observer,
             sel!(screenIsUnlocked:),
             Some(name),
+            None,
+            NSNotificationSuspensionBehavior::DeliverImmediately,
+        );
+        center.addObserver_selector_name_object_suspensionBehavior(
+            &observer,
+            sel!(showCardRequested:),
+            Some(reopen_name),
             None,
             NSNotificationSuspensionBehavior::DeliverImmediately,
         );
@@ -252,6 +355,16 @@ fn observe_unlock(app: AppHandle, paused: Arc<AtomicBool>) {
 }
 
 fn main() {
+    // 先占实例锁再创建 Tauri 应用；拿不到锁说明同一身份的实例已在运行。
+    let _instance_lock = match try_acquire_instance_lock() {
+        InstanceLock::Acquired(file) => Some(file),
+        InstanceLock::Held => {
+            notify_existing_instance();
+            return;
+        }
+        InstanceLock::Unavailable => None,
+    };
+
     let app = tauri::Builder::default()
         .setup(|app| {
             app.set_activation_policy(ActivationPolicy::Accessory);
@@ -266,8 +379,15 @@ fn main() {
                 false,
                 None::<&str>,
             )?;
+            let version = MenuItem::with_id(
+                app,
+                "version",
+                version_menu_label(&app.package_info().version.to_string()),
+                false,
+                None::<&str>,
+            )?;
             let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&pause, &quit])?;
+            let menu = Menu::with_items(app, &[&pause, &version, &quit])?;
 
             let pause_in_menu = pause.clone();
             let paused_in_menu = Arc::clone(&paused);
@@ -319,6 +439,23 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn 版本菜单文案() {
+        assert_eq!(version_menu_label("0.5.0"), "版本 0.5.0");
+    }
+
+    #[test]
+    fn 实例锁文件名按用户隔离() {
+        assert_eq!(
+            instance_lock_file_name(501),
+            "guoyu-app.guoyu.mac-501.lock"
+        );
+        assert_eq!(
+            instance_lock_file_name(502),
+            "guoyu-app.guoyu.mac-502.lock"
+        );
+    }
 
     #[test]
     fn 可见区域右下角留出边距() {
