@@ -526,14 +526,25 @@ mod tests {
         let _ = defaults.synchronize();
         assert!(defaults.boolForKey(key));
         // 新的实例读取同一测试域仍是 true（跨重启语义）
-        let reopened = preference_defaults_for_suite(Some(&suite));
-        assert!(reopened.boolForKey(key));
-
-        reopened.removePersistentDomainForName(&suite_name);
-        let _ = reopened.synchronize();
-        let cleaned = preference_defaults_for_suite(Some(&suite));
-        assert!(!cleaned.boolForKey(key));
-        // 清理测试 suite 留下的空 plist 文件，不触碰真实用户偏好
+        {
+            let reopened = preference_defaults_for_suite(Some(&suite));
+            assert!(reopened.boolForKey(key));
+            reopened.removePersistentDomainForName(&suite_name);
+            let _ = reopened.synchronize();
+        }
+        // 等 cfprefsd 落盘后再确认清理，并把测试 suite 的空 plist 文件删掉，不触碰真实用户偏好
+        std::thread::sleep(std::time::Duration::from_millis(120));
+        if let Ok(home) = std::env::var("HOME") {
+            let path = format!("{home}/Library/Preferences/{suite}.plist");
+            let _ = std::fs::remove_file(path);
+        }
+        {
+            let cleaned = preference_defaults_for_suite(Some(&suite));
+            assert!(!cleaned.boolForKey(key));
+            cleaned.removePersistentDomainForName(&suite_name);
+            let _ = cleaned.synchronize();
+        }
+        std::thread::sleep(std::time::Duration::from_millis(120));
         if let Ok(home) = std::env::var("HOME") {
             let path = format!("{home}/Library/Preferences/{suite}.plist");
             let _ = std::fs::remove_file(path);
