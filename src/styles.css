@@ -41,7 +41,8 @@ body {
   flex: 0 0 180px;
   width: 100%;
   height: 180px;
-  background: #e9e3d6;
+  /* 图片未绘出（加载/切换）时露出纸色，避免灰色占位条 */
+  background: #f6f2ea;
   overflow: hidden;
 }
 
