@@ -85,6 +85,13 @@ function displayedTitle(poem: Poem): string {
   return language === "zh" ? `《${poem.title}》` : poem.title;
 }
 
+function applyLanguage(tag: string) {
+  language = languageFromTag(tag);
+  pool = poemsByLanguage[language];
+  nextButton.textContent = buttonLabels[language];
+  aboutButton.textContent = backgroundLabels[language];
+}
+
 function renderContent(poem: Poem) {
   const mode = backgroundMode(poem, showingBackground);
   const verses = document.createElement("div");
@@ -196,6 +203,15 @@ function preloadImage(url: string): Promise<void> {
 }
 
 async function prepareShow() {
+  // 隐藏期间若菜单切换过语言且事件未送达，显示前按 Rust 当前解析结果同步一次
+  try {
+    const tag = await invoke<string>("system_language");
+    if (languageFromTag(tag) !== language) {
+      applyLanguage(tag);
+    }
+  } catch {
+    // 保持当前语言
+  }
   draw = drawFive(pool, draw.length > 0 ? draw : null);
   index = 0;
   const urls = [...new Set(draw.map((poem) => sceneUrl(poem.scene)))];
@@ -205,12 +221,27 @@ async function prepareShow() {
   await invoke("card_ready");
 }
 
-async function main() {
-  const tag = await invoke<string>("system_language");
-  language = languageFromTag(tag);
-  pool = poemsByLanguage[language];
+// 菜单「诗词语言」切换：先备好新语言诗池的 5 首与配图，再一次性替换当前卡片并重算高度。
+// 不调用 card_ready/show：隐藏时保持隐藏；已显示时由 fit_card_height 按窗口所在屏重锚。
+async function switchLanguage(tag: string) {
+  const nextLanguage = languageFromTag(tag);
+  const nextPool = poemsByLanguage[nextLanguage];
+  const nextDraw = drawFive(nextPool, draw.length > 0 ? draw : null);
+  const urls = [...new Set(nextDraw.map((poem) => sceneUrl(poem.scene)))];
+  await Promise.all(urls.map(preloadImage));
+  language = nextLanguage;
+  pool = nextPool;
+  draw = nextDraw;
+  index = 0;
   nextButton.textContent = buttonLabels[language];
   aboutButton.textContent = backgroundLabels[language];
+  renderPoem();
+  await requestLayout();
+}
+
+async function main() {
+  const tag = await invoke<string>("system_language");
+  applyLanguage(tag);
 
   try {
     defaultBackground = Boolean(await invoke<boolean>("show_background_default"));
@@ -245,6 +276,11 @@ async function main() {
     }
   });
 
+  let queue: Promise<void> = Promise.resolve();
+  const enqueue = (task: () => Promise<void>) => {
+    queue = queue.then(task, task);
+  };
+
   await listen<boolean>("background-default-changed", (event) => {
     defaultBackground = Boolean(event.payload);
     if (draw.length > 0) {
@@ -253,9 +289,12 @@ async function main() {
     }
   });
 
-  let queue: Promise<void> = Promise.resolve();
+  await listen<string>("language-changed", (event) => {
+    enqueue(() => switchLanguage(String(event.payload)));
+  });
+
   await listen("prepare-show", () => {
-    queue = queue.then(prepareShow, prepareShow);
+    enqueue(prepareShow);
   });
 
   await invoke("frontend_ready");

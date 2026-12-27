@@ -1,6 +1,6 @@
 [package]
 name = "guoyu"
-version = "0.5.0"
+version = "0.5.1"
 description = "过雨：菜单栏诗词卡片"
 edition = "2021"
 

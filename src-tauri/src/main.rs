@@ -15,7 +15,7 @@ use objc2_foundation::{
 };
 use tauri::{
     image::Image,
-    menu::{CheckMenuItem, Menu, MenuItem},
+    menu::{CheckMenuItem, Menu, MenuItem, Submenu},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     ActivationPolicy, AppHandle, Emitter, Manager, WebviewWindow,
 };
@@ -285,10 +285,94 @@ fn current_country_code() -> Option<String> {
         .map(|code| code.to_string())
 }
 
-/// 按当前地区返回诗词语言 "zh" 或 "en"（只读一次，不监听地区变化）。
+/// 右键菜单「诗词语言」的手动覆盖选项；缺省/无效值为跟随系统地区（Auto）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PoemLanguageChoice {
+    Auto,
+    Zh,
+    En,
+}
+
+impl PoemLanguageChoice {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Auto => "auto",
+            Self::Zh => "zh",
+            Self::En => "en",
+        }
+    }
+
+    fn parse(value: Option<&str>) -> Self {
+        match value.map(|v| v.trim().to_ascii_lowercase()).as_deref() {
+            Some("zh") => Self::Zh,
+            Some("en") => Self::En,
+            _ => Self::Auto,
+        }
+    }
+}
+
+/// 按偏好选项与当前地区解析诗词语言：Auto 走 CN/HK/TW/MO→zh 其余→en；
+/// 手动 Zh/En 覆盖地区。
+fn resolve_poem_language(
+    country_code: Option<&str>,
+    choice: PoemLanguageChoice,
+) -> &'static str {
+    match choice {
+        PoemLanguageChoice::Auto => language_for_country_code(country_code),
+        PoemLanguageChoice::Zh => "zh",
+        PoemLanguageChoice::En => "en",
+    }
+}
+
+fn poem_language_choice_in(defaults: &NSUserDefaults) -> PoemLanguageChoice {
+    match defaults.stringForKey(ns_string!("poemLanguage")) {
+        Some(value) => PoemLanguageChoice::parse(Some(&value.to_string())),
+        None => PoemLanguageChoice::Auto,
+    }
+}
+
+fn poem_language_choice() -> PoemLanguageChoice {
+    poem_language_choice_in(&preference_defaults())
+}
+
+fn set_poem_language_choice_in(defaults: &NSUserDefaults, choice: PoemLanguageChoice) {
+    let value = NSString::from_str(choice.as_str());
+    unsafe {
+        defaults.setObject_forKey(Some(&value), ns_string!("poemLanguage"));
+    }
+    let _ = defaults.synchronize();
+}
+
+fn set_poem_language_choice(choice: PoemLanguageChoice) {
+    set_poem_language_choice_in(&preference_defaults(), choice);
+}
+
+fn poem_language_choice_from_menu_id(id: &str) -> Option<PoemLanguageChoice> {
+    match id {
+        "poem_language_auto" => Some(PoemLanguageChoice::Auto),
+        "poem_language_zh" => Some(PoemLanguageChoice::Zh),
+        "poem_language_en" => Some(PoemLanguageChoice::En),
+        _ => None,
+    }
+}
+
+/// 三个菜单项互斥勾选状态：(跟随系统地区, 中文, English)。
+fn poem_language_menu_checks(choice: PoemLanguageChoice) -> (bool, bool, bool) {
+    match choice {
+        PoemLanguageChoice::Auto => (true, false, false),
+        PoemLanguageChoice::Zh => (false, true, false),
+        PoemLanguageChoice::En => (false, false, true),
+    }
+}
+
+fn resolved_poem_language() -> String {
+    resolve_poem_language(current_country_code().as_deref(), poem_language_choice()).to_string()
+}
+
+/// 启动时按「诗词语言」偏好与当前地区返回诗词语言 "zh" 或 "en"。
 #[tauri::command]
 fn system_language() -> String {
-    language_for_country_code(current_country_code().as_deref()).to_string()
+    resolved_poem_language()
 }
 
 const CARD_MARGIN: f64 = 24.0;
@@ -678,6 +762,39 @@ fn main() {
                 show_background_by_default(),
                 None::<&str>,
             )?;
+            let (auto_checked, zh_checked, en_checked) =
+                poem_language_menu_checks(poem_language_choice());
+            let language_auto = CheckMenuItem::with_id(
+                app,
+                "poem_language_auto",
+                "跟随系统地区",
+                true,
+                auto_checked,
+                None::<&str>,
+            )?;
+            let language_zh = CheckMenuItem::with_id(
+                app,
+                "poem_language_zh",
+                "中文",
+                true,
+                zh_checked,
+                None::<&str>,
+            )?;
+            let language_en = CheckMenuItem::with_id(
+                app,
+                "poem_language_en",
+                "English",
+                true,
+                en_checked,
+                None::<&str>,
+            )?;
+            let language_submenu = Submenu::with_id_and_items(
+                app,
+                "poem_language",
+                "诗词语言",
+                true,
+                &[&language_auto, &language_zh, &language_en],
+            )?;
             let version = MenuItem::with_id(
                 app,
                 "version",
@@ -686,25 +803,50 @@ fn main() {
                 None::<&str>,
             )?;
             let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&pause, &default_background, &version, &quit])?;
+            let menu = Menu::with_items(
+                app,
+                &[
+                    &pause,
+                    &default_background,
+                    &language_submenu,
+                    &version,
+                    &quit,
+                ],
+            )?;
 
             let pause_in_menu = pause.clone();
             let paused_in_menu = Arc::clone(&paused);
             let default_background_in_menu = default_background.clone();
+            let language_auto_in_menu = language_auto.clone();
+            let language_zh_in_menu = language_zh.clone();
+            let language_en_in_menu = language_en.clone();
 
             TrayIconBuilder::with_id("tray")
                 .icon_templated(Image::from_bytes(include_bytes!("../icons/tray.png"))?)
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(move |app, event| {
-                    if event.id() == "pause_auto_show" {
+                    let menu_id = event.id().0.as_str();
+                    if menu_id == "pause_auto_show" {
                         let checked = pause_in_menu.is_checked().unwrap_or(false);
                         paused_in_menu.store(checked, Ordering::SeqCst);
-                    } else if event.id() == "show_background_by_default" {
+                    } else if menu_id == "show_background_by_default" {
                         let checked = default_background_in_menu.is_checked().unwrap_or(false);
                         set_show_background_by_default(checked);
                         let _ = app.emit("background-default-changed", checked);
-                    } else if event.id() == "quit" {
+                    } else if let Some(choice) = poem_language_choice_from_menu_id(menu_id) {
+                        set_poem_language_choice(choice);
+                        let (auto_checked, zh_checked, en_checked) =
+                            poem_language_menu_checks(choice);
+                        let _ = language_auto_in_menu.set_checked(auto_checked);
+                        let _ = language_zh_in_menu.set_checked(zh_checked);
+                        let _ = language_en_in_menu.set_checked(en_checked);
+                        let language = resolve_poem_language(
+                            current_country_code().as_deref(),
+                            choice,
+                        );
+                        let _ = app.emit("language-changed", language);
+                    } else if menu_id == "quit" {
                         app.exit(0);
                     }
                 })
@@ -861,6 +1003,11 @@ mod tests {
     #[test]
     fn 版本菜单文案() {
         assert_eq!(version_menu_label("0.5.0"), "版本 0.5.0");
+        assert_eq!(env!("CARGO_PKG_VERSION"), "0.5.1");
+        assert_eq!(
+            version_menu_label(env!("CARGO_PKG_VERSION")),
+            "版本 0.5.1"
+        );
     }
 
     #[test]
@@ -987,6 +1134,147 @@ mod tests {
         // 很小的可见区域也不会小于最小高度上限
         assert_eq!(clamp_card_height(900.0, 300.0), 252.0);
         assert_eq!(clamp_card_height(100.0, 800.0), 200.0);
+    }
+
+    #[test]
+    fn 诗词语言选项解析与菜单互斥() {
+        assert_eq!(PoemLanguageChoice::parse(None), PoemLanguageChoice::Auto);
+        assert_eq!(PoemLanguageChoice::parse(Some("")), PoemLanguageChoice::Auto);
+        assert_eq!(PoemLanguageChoice::parse(Some("fr")), PoemLanguageChoice::Auto);
+        assert_eq!(PoemLanguageChoice::parse(Some("auto")), PoemLanguageChoice::Auto);
+        assert_eq!(PoemLanguageChoice::parse(Some("zh")), PoemLanguageChoice::Zh);
+        assert_eq!(PoemLanguageChoice::parse(Some(" ZH ")), PoemLanguageChoice::Zh);
+        assert_eq!(PoemLanguageChoice::parse(Some("en")), PoemLanguageChoice::En);
+        assert_eq!(PoemLanguageChoice::parse(Some("EN")), PoemLanguageChoice::En);
+
+        for code in ["CN", "HK", "TW", "MO"] {
+            assert_eq!(
+                resolve_poem_language(Some(code), PoemLanguageChoice::Auto),
+                "zh",
+                "{code}"
+            );
+        }
+        for code in ["US", "SG", "JP", "FR"] {
+            assert_eq!(
+                resolve_poem_language(Some(code), PoemLanguageChoice::Auto),
+                "en",
+                "{code}"
+            );
+        }
+        assert_eq!(resolve_poem_language(None, PoemLanguageChoice::Auto), "en");
+        // 手动覆盖优先于地区
+        assert_eq!(resolve_poem_language(Some("US"), PoemLanguageChoice::Zh), "zh");
+        assert_eq!(resolve_poem_language(Some("CN"), PoemLanguageChoice::En), "en");
+        assert_eq!(resolve_poem_language(None, PoemLanguageChoice::Zh), "zh");
+        assert_eq!(resolve_poem_language(None, PoemLanguageChoice::En), "en");
+
+        // 三个菜单项互斥：任何选项下只有一个勾选
+        for choice in [
+            PoemLanguageChoice::Auto,
+            PoemLanguageChoice::Zh,
+            PoemLanguageChoice::En,
+        ] {
+            let (auto_c, zh_c, en_c) = poem_language_menu_checks(choice);
+            assert_eq!(auto_c as u8 + zh_c as u8 + en_c as u8, 1);
+        }
+        assert_eq!(
+            poem_language_menu_checks(PoemLanguageChoice::Auto),
+            (true, false, false)
+        );
+        assert_eq!(
+            poem_language_menu_checks(PoemLanguageChoice::Zh),
+            (false, true, false)
+        );
+        assert_eq!(
+            poem_language_menu_checks(PoemLanguageChoice::En),
+            (false, false, true)
+        );
+        assert_eq!(
+            poem_language_choice_from_menu_id("poem_language_auto"),
+            Some(PoemLanguageChoice::Auto)
+        );
+        assert_eq!(
+            poem_language_choice_from_menu_id("poem_language_zh"),
+            Some(PoemLanguageChoice::Zh)
+        );
+        assert_eq!(
+            poem_language_choice_from_menu_id("poem_language_en"),
+            Some(PoemLanguageChoice::En)
+        );
+        assert_eq!(poem_language_choice_from_menu_id("pause_auto_show"), None);
+    }
+
+    #[test]
+    fn 诗词语言偏好跨实例保存且不影响其它偏好() {
+        let suite = format!("guoyu-unit-lang-{}", std::process::id());
+        let suite_name = NSString::from_str(&suite);
+        let lang_key = ns_string!("poemLanguage");
+        let bg_key = ns_string!("showBackgroundByDefault");
+        let _ = std::process::Command::new("defaults")
+            .args(["delete", &suite])
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status();
+
+        {
+            let defaults = preference_defaults_for_suite(Some(&suite));
+            defaults.removePersistentDomainForName(&suite_name);
+            let _ = defaults.synchronize();
+            // 键不存在 → auto，读取不写入偏好
+            assert_eq!(
+                poem_language_choice_in(&defaults),
+                PoemLanguageChoice::Auto
+            );
+            assert!(defaults.objectForKey(lang_key).is_none());
+            // 其它偏好已有显式 false，后续切换诗词语言不能覆盖它
+            defaults.setBool_forKey(false, bg_key);
+            set_poem_language_choice_in(&defaults, PoemLanguageChoice::En);
+            assert_eq!(
+                poem_language_choice_in(&defaults),
+                PoemLanguageChoice::En
+            );
+            assert!(!show_background_by_default_in(&defaults));
+        }
+        {
+            let reopened = preference_defaults_for_suite(Some(&suite));
+            assert_eq!(
+                poem_language_choice_in(&reopened),
+                PoemLanguageChoice::En
+            );
+            assert!(!show_background_by_default_in(&reopened));
+            // 无效偏好值 → 等同跟随系统
+            let invalid = NSString::from_str("fr");
+            unsafe {
+                reopened.setObject_forKey(Some(&invalid), lang_key);
+            }
+            let _ = reopened.synchronize();
+            assert_eq!(
+                poem_language_choice_in(&reopened),
+                PoemLanguageChoice::Auto
+            );
+            set_poem_language_choice_in(&reopened, PoemLanguageChoice::Zh);
+            assert_eq!(
+                poem_language_choice_in(&reopened),
+                PoemLanguageChoice::Zh
+            );
+            assert!(!show_background_by_default_in(&reopened));
+            set_poem_language_choice_in(&reopened, PoemLanguageChoice::Auto);
+            assert_eq!(
+                poem_language_choice_in(&reopened),
+                PoemLanguageChoice::Auto
+            );
+            reopened.removePersistentDomainForName(&suite_name);
+            let _ = reopened.synchronize();
+        }
+        let _ = std::process::Command::new("defaults")
+            .args(["delete", &suite])
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status();
+        if let Ok(home) = std::env::var("HOME") {
+            let path = format!("{home}/Library/Preferences/{suite}.plist");
+            let _ = std::fs::remove_file(path);
+        }
     }
 
     #[test]
