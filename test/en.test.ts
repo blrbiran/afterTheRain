@@ -180,7 +180,7 @@ test("英文诗 refs 为可读 http(s) 页面，不含 JSON/raw/api 数据文件
   }
 });
 
-test("英文诗 year 不含中文或日文字符", () => {
+test("英文诗 year 不含中文字符", () => {
   for (const poem of enPoems) {
     if (poem.year === undefined) {
       continue;

@@ -5,6 +5,7 @@ import {
   backgroundLabels,
   buttonLabels,
   languageFromTag,
+  poemsByLanguage,
 } from "../src/poems/index.ts";
 import {
   backgroundMode,
@@ -211,24 +212,55 @@ test("背景说明只是诗句的补充：诗句始终可见，背景只显示�
   }
 });
 
-test("按系统首选语言归类：中文简繁都算中文，日文算日文，其余算英文", () => {
-  for (const tag of ["zh-Hans-CN", "zh-Hant-TW", "zh-Hans", "zh-Hant", "zh"]) {
+test("按系统首选语言归类：中文所有 Locale 归中文，其余所有语言都归英文", () => {
+  for (const tag of [
+    "zh",
+    "zh-Hans",
+    "zh-Hans-CN",
+    "zh-CN",
+    "zh-Hant",
+    "zh-Hant-TW",
+    "zh-TW",
+    "zh-HK",
+    "zh-MO",
+    "zh-SG",
+    "ZH-hans-cn",
+    " zh ",
+  ]) {
     assert.equal(languageFromTag(tag), "zh", tag);
   }
-  for (const tag of ["ja", "ja-JP"]) {
-    assert.equal(languageFromTag(tag), "ja", tag);
-  }
-  for (const tag of ["en", "en-US", "fr", "fr-FR", "de", "ko", ""]) {
+  for (const tag of [
+    "en",
+    "en-US",
+    "en-GB",
+    "ja",
+    "ja-JP",
+    "fr",
+    "fr-FR",
+    "de-DE",
+    "ko",
+    "es-ES",
+    "",
+  ]) {
     assert.equal(languageFromTag(tag), "en", tag);
   }
 });
 
 test("按钮文字跟着语言走", () => {
   assert.equal(buttonLabels.zh, "换一张");
-  assert.equal(buttonLabels.ja, "次の一句");
   assert.equal(buttonLabels.en, "Next");
   assert.equal(backgroundLabels.zh, "背景");
-  assert.equal(backgroundLabels.ja, "背景");
   assert.equal(backgroundLabels.en, "About");
+});
+
+test("只加载中文和英文两种语言，没有日文数据", () => {
+  assert.deepEqual(Object.keys(poemsByLanguage).sort(), ["en", "zh"]);
+  assert.deepEqual(Object.keys(buttonLabels).sort(), ["en", "zh"]);
+  assert.deepEqual(Object.keys(backgroundLabels).sort(), ["en", "zh"]);
+  assert.ok(poemsByLanguage.zh.length >= 50);
+  assert.ok(poemsByLanguage.en.length >= 50);
+  for (const poem of [...poemsByLanguage.zh, ...poemsByLanguage.en]) {
+    assert.ok(!poem.id.startsWith("ja-"), poem.id);
+  }
 });
 

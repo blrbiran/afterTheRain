@@ -257,7 +257,7 @@ fn show_background_default() -> bool {
     show_background_by_default()
 }
 
-/// 用户在 macOS 里排第一的首选语言（如 zh-Hans-CN、ja-JP、en-US）。
+/// 用户在 macOS 里排第一的首选语言（如 zh-Hans-CN、en-US）。
 #[tauri::command]
 fn system_language() -> String {
     let defaults = NSUserDefaults::standardUserDefaults();

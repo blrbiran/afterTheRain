@@ -75,9 +75,6 @@ function bylineText(poem: Poem): string {
   if (language === "zh") {
     return poem.dynasty ? `${poem.dynasty} · ${poem.author}` : poem.author;
   }
-  if (language === "ja") {
-    return `—— ${poem.author}`;
-  }
   return poem.author;
 }
 

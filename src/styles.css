@@ -1,7 +1,6 @@
 :root {
   color-scheme: light;
-  font-family: "Iowan Old Style", "Palatino", "Hiragino Mincho ProN", "Songti SC",
-    "STSong", serif;
+  font-family: "Iowan Old Style", "Palatino", "Songti SC", "STSong", serif;
 }
 
 * {
@@ -233,7 +232,3 @@ body {
   height: 8px;
 }
 
-.card[data-lang="ja"] .verse {
-  letter-spacing: 0.1em;
-  line-height: 1.6;
-}
