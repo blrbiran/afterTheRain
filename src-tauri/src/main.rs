@@ -40,18 +40,35 @@ enum MenuLanguage {
     English,
 }
 
-/// zh-Hans* → 简体中文；zh-Hant* → 繁体中文；其余（含英文与不支持的其它语言）→ 英文。
+/// 菜单语言只由系统首选界面语言第一项决定（不读 AppleLocale/系统地区）：
+/// 规范化（大小写不敏感、`-`/`_` 分隔、去空白）后语言子标签不是 `zh` → 英文；
+/// 是 `zh` 时：显式脚本 `Hans` → 简体，`Hant` → 繁体；无显式脚本时仅看该标签内
+/// 地区子标签 TW/HK/MO → 繁体；其余所有中文标签（zh、zh-CN、zh-SG、zh-MY 等）→ 简体。
 fn menu_language_for_preferred_language(preferred: Option<&str>) -> MenuLanguage {
-    let lower = preferred
-        .map(|value| value.trim().to_ascii_lowercase())
-        .unwrap_or_default();
-    if lower.starts_with("zh-hans") {
-        MenuLanguage::Simplified
-    } else if lower.starts_with("zh-hant") {
-        MenuLanguage::Traditional
-    } else {
-        MenuLanguage::English
+    let Some(value) = preferred else {
+        return MenuLanguage::English;
+    };
+    let normalized = value.trim().to_ascii_lowercase();
+    let subtags: Vec<&str> = normalized
+        .split(|c: char| c == '-' || c == '_')
+        .filter(|part| !part.is_empty())
+        .collect();
+    let Some((&language, rest)) = subtags.split_first() else {
+        return MenuLanguage::English;
+    };
+    if language != "zh" {
+        return MenuLanguage::English;
     }
+    if rest.contains(&"hans") {
+        return MenuLanguage::Simplified;
+    }
+    if rest.contains(&"hant") {
+        return MenuLanguage::Traditional;
+    }
+    if rest.iter().any(|part| matches!(*part, "tw" | "hk" | "mo")) {
+        return MenuLanguage::Traditional;
+    }
+    MenuLanguage::Simplified
 }
 
 fn system_preferred_language() -> Option<String> {
@@ -1100,21 +1117,50 @@ mod tests {
 
     #[test]
     fn 菜单语言按系统首选界面语言映射() {
-        for tag in ["zh-Hans", "zh-Hans-US", "zh-Hans-CN", " ZH-hans ", "zh-hans"] {
+        // 中文语言标签默认简体：zh / zh-CN / zh-SG / zh-MY / 缺少脚本的其它地区
+        for tag in [
+            "zh",
+            "ZH",
+            " zh ",
+            "zh-CN",
+            "zh_CN",
+            "zh-SG",
+            "zh-MY",
+            "zh-US",
+            "zh-Hans",
+            "zh-Hans-CN",
+            "zh_hans_cn",
+            "zh-Hans-TW", // 显式脚本优先于地区：Hans → 简体
+            "zh-Hans-HK",
+        ] {
             assert_eq!(
                 menu_language_for_preferred_language(Some(tag)),
                 MenuLanguage::Simplified,
                 "{tag}"
             );
         }
-        for tag in ["zh-Hant", "zh-Hant-TW", "zh-Hant-HK", "ZH-HANT", "zh-hant"] {
+        // 缺少脚本时地区 TW/HK/MO → 繁体；显式 Hant 优先 → 繁体
+        for tag in [
+            "zh-TW",
+            "zh-HK",
+            "zh-MO",
+            "ZH-tw",
+            "zh_TW",
+            "zh_hk",
+            "zh-Hant",
+            "zh-Hant-TW",
+            "zh-Hant-HK",
+            "zh-Hant-CN", // 显式脚本优先于地区：Hant → 繁体
+            "zh_hant_hk",
+        ] {
             assert_eq!(
                 menu_language_for_preferred_language(Some(tag)),
                 MenuLanguage::Traditional,
                 "{tag}"
             );
         }
-        for tag in ["en", "en-US", "ja-JP", "fr-FR", "de-DE", "zh", "zh-CN", "zh-TW", ""] {
+        // 非中文语言（含英文、日文等不支持语言）、空/缺失 → 英文
+        for tag in ["en", "en-US", "ja-JP", "fr-FR", "de-DE", "zhx", "eng", "", "   "] {
             assert_eq!(
                 menu_language_for_preferred_language(Some(tag)),
                 MenuLanguage::English,
@@ -1124,6 +1170,45 @@ mod tests {
         assert_eq!(
             menu_language_for_preferred_language(None),
             MenuLanguage::English
+        );
+    }
+
+    #[test]
+    fn 中文标签的书写系统地区只取标签内部且不改变自动选诗() {
+        // 菜单书写系统看中文标签内部的 region 子标签（与 AppleLocale/系统地区无关；
+        // 该函数只接收首选语言标签，不读取 currentLocale/AppleLocale）
+        assert_eq!(
+            menu_language_for_preferred_language(Some("zh-TW")),
+            MenuLanguage::Traditional
+        );
+        assert_eq!(
+            menu_language_for_preferred_language(Some("zh-CN")),
+            MenuLanguage::Simplified
+        );
+        // 自动选诗仍只看首选语言第一项是否 zh*：zh-TW 首选仍选中文诗
+        assert_eq!(
+            resolve_poem_language(Some("zh-TW"), PoemLanguageChoice::Auto),
+            "zh"
+        );
+        assert_eq!(
+            resolve_poem_language(Some("zh-CN"), PoemLanguageChoice::Auto),
+            "zh"
+        );
+        assert_eq!(
+            resolve_poem_language(Some("zh-Hant-HK"), PoemLanguageChoice::Auto),
+            "zh"
+        );
+        // 次选中文不覆盖首选英文
+        assert_eq!(language_for_preferred_languages(&["en-US", "zh-TW"]), "en");
+        assert_eq!(language_for_preferred_languages(&["zh-TW", "en-US"]), "zh");
+        // 非中文首选一律英文诗
+        assert_eq!(
+            resolve_poem_language(Some("ja-JP"), PoemLanguageChoice::Auto),
+            "en"
+        );
+        assert_eq!(
+            resolve_poem_language(Some("fr-FR"), PoemLanguageChoice::Auto),
+            "en"
         );
     }
 
