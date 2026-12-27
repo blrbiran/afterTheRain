@@ -32,9 +32,87 @@ extern "C" {
     fn confstr(name: i32, buf: *mut i8, len: usize) -> usize;
 }
 
+/// 状态栏菜单的界面语言：只由系统首选界面语言决定，与地区、诗词语言手动选择无关。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum MenuLanguage {
+    Simplified,
+    Traditional,
+    English,
+}
+
+/// zh-Hans* → 简体中文；zh-Hant* → 繁体中文；其余（含英文与不支持的其它语言）→ 英文。
+fn menu_language_for_preferred_language(preferred: Option<&str>) -> MenuLanguage {
+    let lower = preferred
+        .map(|value| value.trim().to_ascii_lowercase())
+        .unwrap_or_default();
+    if lower.starts_with("zh-hans") {
+        MenuLanguage::Simplified
+    } else if lower.starts_with("zh-hant") {
+        MenuLanguage::Traditional
+    } else {
+        MenuLanguage::English
+    }
+}
+
+fn system_preferred_language() -> Option<String> {
+    let languages = NSLocale::preferredLanguages();
+    languages.firstObject().map(|value| value.to_string())
+}
+
+fn menu_language() -> MenuLanguage {
+    menu_language_for_preferred_language(system_preferred_language().as_deref())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct MenuLabels {
+    pause_auto_show: &'static str,
+    show_background_by_default: &'static str,
+    poem_language: &'static str,
+    follow_system_region: &'static str,
+    poem_language_zh: &'static str,
+    poem_language_en: &'static str,
+    version_prefix: &'static str,
+    quit: &'static str,
+}
+
+fn menu_labels(language: MenuLanguage) -> MenuLabels {
+    match language {
+        MenuLanguage::Simplified => MenuLabels {
+            pause_auto_show: "暂停自动弹出",
+            show_background_by_default: "默认显示诗词背景",
+            poem_language: "诗词语言",
+            follow_system_region: "跟随系统地区",
+            poem_language_zh: "中文",
+            poem_language_en: "English",
+            version_prefix: "版本",
+            quit: "退出",
+        },
+        MenuLanguage::Traditional => MenuLabels {
+            pause_auto_show: "暫停自動彈出",
+            show_background_by_default: "預設顯示詩詞背景",
+            poem_language: "詩詞語言",
+            follow_system_region: "跟隨系統地區",
+            poem_language_zh: "中文",
+            poem_language_en: "English",
+            version_prefix: "版本",
+            quit: "結束",
+        },
+        MenuLanguage::English => MenuLabels {
+            pause_auto_show: "Pause Auto Show",
+            show_background_by_default: "Show Background by Default",
+            poem_language: "Poem Language",
+            follow_system_region: "Follow System Region",
+            poem_language_zh: "中文",
+            poem_language_en: "English",
+            version_prefix: "Version",
+            quit: "Quit",
+        },
+    }
+}
+
 /// 右键菜单里的只读版本项文字，版本号来自 Tauri 打包信息（与 Info.plist 同源）。
-fn version_menu_label(version: &str) -> String {
-    format!("版本 {version}")
+fn version_menu_label_for(language: MenuLanguage, version: &str) -> String {
+    format!("{} {version}", menu_labels(language).version_prefix)
 }
 
 /// 同一正式应用身份在同一登录用户下共用一个实例锁；旧版本不参与这把锁。
@@ -745,11 +823,13 @@ fn main() {
             app.set_activation_policy(ActivationPolicy::Accessory);
 
             let paused = Arc::new(AtomicBool::new(false));
+            let menu_language = menu_language();
+            let labels = menu_labels(menu_language);
 
             let pause = CheckMenuItem::with_id(
                 app,
                 "pause_auto_show",
-                "暂停自动弹出",
+                labels.pause_auto_show,
                 true,
                 false,
                 None::<&str>,
@@ -757,7 +837,7 @@ fn main() {
             let default_background = CheckMenuItem::with_id(
                 app,
                 "show_background_by_default",
-                "默认显示诗词背景",
+                labels.show_background_by_default,
                 true,
                 show_background_by_default(),
                 None::<&str>,
@@ -767,7 +847,7 @@ fn main() {
             let language_auto = CheckMenuItem::with_id(
                 app,
                 "poem_language_auto",
-                "跟随系统地区",
+                labels.follow_system_region,
                 true,
                 auto_checked,
                 None::<&str>,
@@ -775,7 +855,7 @@ fn main() {
             let language_zh = CheckMenuItem::with_id(
                 app,
                 "poem_language_zh",
-                "中文",
+                labels.poem_language_zh,
                 true,
                 zh_checked,
                 None::<&str>,
@@ -783,7 +863,7 @@ fn main() {
             let language_en = CheckMenuItem::with_id(
                 app,
                 "poem_language_en",
-                "English",
+                labels.poem_language_en,
                 true,
                 en_checked,
                 None::<&str>,
@@ -791,18 +871,18 @@ fn main() {
             let language_submenu = Submenu::with_id_and_items(
                 app,
                 "poem_language",
-                "诗词语言",
+                labels.poem_language,
                 true,
                 &[&language_auto, &language_zh, &language_en],
             )?;
             let version = MenuItem::with_id(
                 app,
                 "version",
-                version_menu_label(&app.package_info().version.to_string()),
+                version_menu_label_for(menu_language, &app.package_info().version.to_string()),
                 false,
                 None::<&str>,
             )?;
-            let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", labels.quit, true, None::<&str>)?;
             let menu = Menu::with_items(
                 app,
                 &[
@@ -1002,12 +1082,137 @@ mod tests {
 
     #[test]
     fn 版本菜单文案() {
-        assert_eq!(version_menu_label("0.5.0"), "版本 0.5.0");
+        assert_eq!(version_menu_label_for(MenuLanguage::Simplified, "0.5.0"), "版本 0.5.0");
+        assert_eq!(version_menu_label_for(MenuLanguage::Traditional, "0.5.0"), "版本 0.5.0");
+        assert_eq!(version_menu_label_for(MenuLanguage::English, "0.5.0"), "Version 0.5.0");
         assert_eq!(env!("CARGO_PKG_VERSION"), "0.5.1");
         assert_eq!(
-            version_menu_label(env!("CARGO_PKG_VERSION")),
+            version_menu_label_for(MenuLanguage::Simplified, env!("CARGO_PKG_VERSION")),
             "版本 0.5.1"
         );
+        assert_eq!(
+            version_menu_label_for(MenuLanguage::English, env!("CARGO_PKG_VERSION")),
+            "Version 0.5.1"
+        );
+    }
+
+    #[test]
+    fn 菜单语言按系统首选界面语言映射() {
+        for tag in ["zh-Hans", "zh-Hans-US", "zh-Hans-CN", " ZH-hans ", "zh-hans"] {
+            assert_eq!(
+                menu_language_for_preferred_language(Some(tag)),
+                MenuLanguage::Simplified,
+                "{tag}"
+            );
+        }
+        for tag in ["zh-Hant", "zh-Hant-TW", "zh-Hant-HK", "ZH-HANT", "zh-hant"] {
+            assert_eq!(
+                menu_language_for_preferred_language(Some(tag)),
+                MenuLanguage::Traditional,
+                "{tag}"
+            );
+        }
+        for tag in ["en", "en-US", "ja-JP", "fr-FR", "de-DE", "zh", "zh-CN", "zh-TW", ""] {
+            assert_eq!(
+                menu_language_for_preferred_language(Some(tag)),
+                MenuLanguage::English,
+                "{tag}"
+            );
+        }
+        assert_eq!(
+            menu_language_for_preferred_language(None),
+            MenuLanguage::English
+        );
+    }
+
+    #[test]
+    fn 菜单文案随界面语言完整映射且语言自称不翻译() {
+        let s = menu_labels(MenuLanguage::Simplified);
+        assert_eq!(s.pause_auto_show, "暂停自动弹出");
+        assert_eq!(s.show_background_by_default, "默认显示诗词背景");
+        assert_eq!(s.poem_language, "诗词语言");
+        assert_eq!(s.follow_system_region, "跟随系统地区");
+        assert_eq!(s.poem_language_zh, "中文");
+        assert_eq!(s.poem_language_en, "English");
+        assert_eq!(
+            version_menu_label_for(MenuLanguage::Simplified, "0.5.1"),
+            "版本 0.5.1"
+        );
+        assert_eq!(s.quit, "退出");
+
+        let t = menu_labels(MenuLanguage::Traditional);
+        assert_eq!(t.pause_auto_show, "暫停自動彈出");
+        assert_eq!(t.show_background_by_default, "預設顯示詩詞背景");
+        assert_eq!(t.poem_language, "詩詞語言");
+        assert_eq!(t.follow_system_region, "跟隨系統地區");
+        assert_eq!(t.poem_language_zh, "中文");
+        assert_eq!(t.poem_language_en, "English");
+        assert_eq!(
+            version_menu_label_for(MenuLanguage::Traditional, "0.5.1"),
+            "版本 0.5.1"
+        );
+        assert_eq!(t.quit, "結束");
+
+        let e = menu_labels(MenuLanguage::English);
+        assert_eq!(e.pause_auto_show, "Pause Auto Show");
+        assert_eq!(e.show_background_by_default, "Show Background by Default");
+        assert_eq!(e.poem_language, "Poem Language");
+        assert_eq!(e.follow_system_region, "Follow System Region");
+        assert_eq!(e.poem_language_zh, "中文");
+        assert_eq!(e.poem_language_en, "English");
+        assert_eq!(
+            version_menu_label_for(MenuLanguage::English, "0.5.1"),
+            "Version 0.5.1"
+        );
+        assert_eq!(e.quit, "Quit");
+
+        // 诗词语言两个选项用各自语言自称，不随菜单语言翻译
+        assert_eq!(s.poem_language_zh, t.poem_language_zh);
+        assert_eq!(t.poem_language_zh, e.poem_language_zh);
+        assert_eq!(s.poem_language_en, t.poem_language_en);
+        assert_eq!(t.poem_language_en, e.poem_language_en);
+    }
+
+    #[test]
+    fn 菜单语言只由首选界面语言决定而不受地区和诗词语言影响() {
+        // 简体中文界面 + US 地区：菜单简体中文、自动诗词英文
+        assert_eq!(
+            menu_language_for_preferred_language(Some("zh-Hans-US")),
+            MenuLanguage::Simplified
+        );
+        assert_eq!(resolve_poem_language(Some("US"), PoemLanguageChoice::Auto), "en");
+        // 英文界面 + HK 地区：菜单英文、自动诗词中文
+        assert_eq!(
+            menu_language_for_preferred_language(Some("en-US")),
+            MenuLanguage::English
+        );
+        assert_eq!(resolve_poem_language(Some("HK"), PoemLanguageChoice::Auto), "zh");
+        // 繁体中文界面
+        assert_eq!(
+            menu_language_for_preferred_language(Some("zh-Hant-TW")),
+            MenuLanguage::Traditional
+        );
+        // 手动切诗词语言不改变菜单语言（菜单语言函数不接收地区/诗词偏好）
+        let menu_lang_en = menu_language_for_preferred_language(Some("en"));
+        assert_eq!(
+            resolve_poem_language(Some("US"), PoemLanguageChoice::Zh),
+            "zh"
+        );
+        assert_eq!(
+            resolve_poem_language(Some("US"), PoemLanguageChoice::En),
+            "en"
+        );
+        assert_eq!(menu_lang_en, MenuLanguage::English);
+        let menu_lang_zh = menu_language_for_preferred_language(Some("zh-Hans-US"));
+        assert_eq!(
+            resolve_poem_language(Some("HK"), PoemLanguageChoice::En),
+            "en"
+        );
+        assert_eq!(
+            resolve_poem_language(Some("HK"), PoemLanguageChoice::Zh),
+            "zh"
+        );
+        assert_eq!(menu_lang_zh, MenuLanguage::Simplified);
     }
 
     #[test]
