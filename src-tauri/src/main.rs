@@ -11,7 +11,7 @@ use objc2::{define_class, msg_send, sel, AnyThread, DefinedClass};
 use objc2_app_kit::{NSApplication, NSEvent, NSScreen, NSWindow};
 use objc2_foundation::{
     ns_string, MainThreadMarker, NSDistributedNotificationCenter, NSNotification,
-    NSNotificationSuspensionBehavior, NSObject, NSObjectProtocol, NSPoint, NSUserDefaults,
+    NSNotificationSuspensionBehavior, NSObject, NSObjectProtocol, NSPoint, NSString, NSUserDefaults,
 };
 use tauri::{
     image::Image,
@@ -218,6 +218,45 @@ fn notify_existing_instance() {
     }
 }
 
+const DEFAULTS_SUITE_ENV: &str = "GUOYU_DEFAULTS_SUITE";
+
+/// 应用偏好存储：默认 NSUserDefaults 标准域；测试可通过环境变量
+/// GUOYU_DEFAULTS_SUITE 指定独立的 suite 域，避免改动真实用户设置。
+fn preference_defaults_for_suite(suite: Option<&str>) -> Retained<NSUserDefaults> {
+    if let Some(name) = suite {
+        let trimmed = name.trim();
+        if !trimmed.is_empty() {
+            let suite_name = NSString::from_str(trimmed);
+            if let Some(defaults) = NSUserDefaults::initWithSuiteName(NSUserDefaults::alloc(), Some(&suite_name)) {
+                return defaults;
+            }
+        }
+    }
+    NSUserDefaults::standardUserDefaults()
+}
+
+fn preference_defaults() -> Retained<NSUserDefaults> {
+    let suite = std::env::var(DEFAULTS_SUITE_ENV).ok();
+    preference_defaults_for_suite(suite.as_deref())
+}
+
+/// 菜单项「默认显示诗词背景」的持久化偏好（默认为关）。
+fn show_background_by_default() -> bool {
+    preference_defaults().boolForKey(ns_string!("showBackgroundByDefault"))
+}
+
+fn set_show_background_by_default(value: bool) {
+    let defaults = preference_defaults();
+    defaults.setBool_forKey(value, ns_string!("showBackgroundByDefault"));
+    let _ = defaults.synchronize();
+}
+
+/// 前端启动时读取「默认显示诗词背景」偏好。
+#[tauri::command]
+fn show_background_default() -> bool {
+    show_background_by_default()
+}
+
 /// 用户在 macOS 里排第一的首选语言（如 zh-Hans-CN、ja-JP、en-US）。
 #[tauri::command]
 fn system_language() -> String {
@@ -263,10 +302,8 @@ fn bottom_right_origin(visible: ScreenRect, window_width: f64) -> (f64, f64) {
     )
 }
 
-fn position_card_bottom_right(window: &WebviewWindow) {
-    let Some(mtm) = MainThreadMarker::new() else {
-        return;
-    };
+/// 当前鼠标所在屏幕的可见区域（已排除菜单栏和程序坞）。
+fn visible_frame_for_cursor(mtm: MainThreadMarker) -> Option<ScreenRect> {
     let cursor = NSEvent::mouseLocation();
     let screens = NSScreen::screens(mtm);
 
@@ -290,7 +327,14 @@ fn position_card_bottom_right(window: &WebviewWindow) {
     }
 
     let index = screen_index_for_point(&frames, cursor.x, cursor.y).unwrap_or(0);
-    let Some(visible) = visibles.get(index).copied() else {
+    visibles.get(index).copied()
+}
+
+fn position_card_bottom_right(window: &WebviewWindow) {
+    let Some(mtm) = MainThreadMarker::new() else {
+        return;
+    };
+    let Some(visible) = visible_frame_for_cursor(mtm) else {
         return;
     };
 
@@ -315,16 +359,36 @@ static SHOW_PENDING: AtomicBool = AtomicBool::new(false);
 static INSTANCE_READY_MARKED: AtomicBool = AtomicBool::new(false);
 
 const CARD_WIDTH: f64 = 360.0;
+const MIN_CARD_HEIGHT: f64 = 200.0;
 
-/// 按语言设定卡片固定高度（启动时由前端调用一次）；宽度固定 360。
+/// 卡片高度限制在屏幕可见区域内：上下各留 24pt 边距，最小 200pt。
+fn clamp_card_height(desired: f64, visible_height: f64) -> f64 {
+    let max_height = (visible_height - 2.0 * CARD_MARGIN).max(MIN_CARD_HEIGHT);
+    desired.clamp(MIN_CARD_HEIGHT, max_height)
+}
+
+/// 按当前诗卡内容需要的高度设置卡片（宽固定 360 逻辑点），并在鼠标所在屏幕
+/// 可见范围内限制高度；若卡片已显示，改尺寸后重新锚定到右下角 24pt。
+/// 返回实际使用的高度（逻辑点），供前端判断正文是否需要滚动。
 #[tauri::command]
-fn set_card_height(app: AppHandle, height: f64) {
+async fn fit_card_height(app: AppHandle, height: f64) -> Result<f64, String> {
+    let (tx, rx) = std::sync::mpsc::channel();
     let handle = app.clone();
-    let _ = app.run_on_main_thread(move || {
+    app.run_on_main_thread(move || {
+        let actual = MainThreadMarker::new()
+            .and_then(visible_frame_for_cursor)
+            .map(|visible| clamp_card_height(height, visible.height))
+            .unwrap_or(height.max(MIN_CARD_HEIGHT));
         if let Some(window) = handle.get_webview_window("card") {
-            let _ = window.set_size(tauri::LogicalSize::new(CARD_WIDTH, height));
+            let _ = window.set_size(tauri::LogicalSize::new(CARD_WIDTH, actual));
+            if window.is_visible().unwrap_or(false) {
+                position_card_bottom_right(&window);
+            }
         }
-    });
+        let _ = tx.send(actual);
+    })
+    .map_err(|error| error.to_string())?;
+    rx.recv().map_err(|error| error.to_string())
 }
 
 /// 前端已经加载完并注册好 prepare-show 监听。
@@ -518,6 +582,14 @@ fn main() {
                 false,
                 None::<&str>,
             )?;
+            let default_background = CheckMenuItem::with_id(
+                app,
+                "show_background_by_default",
+                "默认显示诗词背景",
+                true,
+                show_background_by_default(),
+                None::<&str>,
+            )?;
             let version = MenuItem::with_id(
                 app,
                 "version",
@@ -526,10 +598,11 @@ fn main() {
                 None::<&str>,
             )?;
             let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&pause, &version, &quit])?;
+            let menu = Menu::with_items(app, &[&pause, &default_background, &version, &quit])?;
 
             let pause_in_menu = pause.clone();
             let paused_in_menu = Arc::clone(&paused);
+            let default_background_in_menu = default_background.clone();
 
             TrayIconBuilder::with_id("tray")
                 .icon_templated(Image::from_bytes(include_bytes!("../icons/tray.png"))?)
@@ -539,6 +612,10 @@ fn main() {
                     if event.id() == "pause_auto_show" {
                         let checked = pause_in_menu.is_checked().unwrap_or(false);
                         paused_in_menu.store(checked, Ordering::SeqCst);
+                    } else if event.id() == "show_background_by_default" {
+                        let checked = default_background_in_menu.is_checked().unwrap_or(false);
+                        set_show_background_by_default(checked);
+                        let _ = app.emit("background-default-changed", checked);
                     } else if event.id() == "quit" {
                         app.exit(0);
                     }
@@ -561,7 +638,8 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             system_language,
-            set_card_height,
+            show_background_default,
+            fit_card_height,
             frontend_ready,
             card_ready
         ])
@@ -612,8 +690,21 @@ mod tests {
         assert!(matches!(second, InstanceLock::Held));
 
         drop(first);
-        let third = try_acquire_instance_lock_at(&path).expect("relock should succeed");
-        assert!(matches!(third, InstanceLock::Acquired(_)));
+        // 并行测试里其它用例可能临时 fork 子进程（如 defaults），短暂继承已打开 fd；
+        // 稍等重试直到旧 fd 全部关闭。
+        let relock_deadline = Instant::now() + Duration::from_secs(1);
+        let third = loop {
+            match try_acquire_instance_lock_at(&path).expect("relock attempt") {
+                InstanceLock::Acquired(file) => break file,
+                InstanceLock::Held => {
+                    assert!(
+                        Instant::now() < relock_deadline,
+                        "锁在释放后仍长时间被占用"
+                    );
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+            }
+        };
         drop(third);
         let _ = std::fs::remove_file(&path);
     }
@@ -644,9 +735,17 @@ mod tests {
         assert!(observed);
         drop(ready);
 
-        let timed_out = wait_for_primary_ready_at(&path, Duration::from_millis(40))
-            .expect("unheld ready lock should time out for probe");
-        assert!(!timed_out);
+        let timeout_deadline = Instant::now() + Duration::from_secs(1);
+        let mut timed_out = false;
+        while Instant::now() < timeout_deadline {
+            let observed = wait_for_primary_ready_at(&path, Duration::from_millis(40))
+                .expect("unheld ready lock probe");
+            if !observed {
+                timed_out = true;
+                break;
+            }
+        }
+        assert!(timed_out, "就绪锁释放后应探测到未持有");
         let _ = std::fs::remove_file(&path);
     }
 
@@ -785,6 +884,57 @@ mod tests {
         // 副屏最上沿 y = 454 + 1440 = 1894。
         assert_eq!(screen_index_for_point(&frames, 3000.0, 1894.0), Some(1));
         assert_eq!(screen_index_for_point(&frames, 3000.0, 1895.0), None);
+    }
+
+    #[test]
+    fn 卡片高度按内容量限制在可见范围内() {
+        // 常见屏幕（可见高度 1040）：内容所需高度直接采用
+        assert_eq!(clamp_card_height(380.0, 1040.0), 380.0);
+        assert_eq!(clamp_card_height(752.0, 1040.0), 752.0);
+        // 超过可见范围时截到 1040 - 24*2 = 992
+        assert_eq!(clamp_card_height(1200.0, 1040.0), 992.0);
+        // 小屏可用高度 800：上限 752
+        assert_eq!(clamp_card_height(700.0, 800.0), 700.0);
+        assert_eq!(clamp_card_height(900.0, 800.0), 752.0);
+        // 很小的可见区域也不会小于最小高度上限
+        assert_eq!(clamp_card_height(900.0, 300.0), 252.0);
+        assert_eq!(clamp_card_height(100.0, 800.0), 200.0);
+    }
+
+    #[test]
+    fn 背景默认显示偏好按独立测试域读写并可清理() {
+        let suite = format!("guoyu-unit-test-{}", std::process::id());
+        let suite_name = NSString::from_str(&suite);
+        let key = ns_string!("showBackgroundByDefault");
+        let _ = std::process::Command::new("defaults")
+            .args(["delete", &suite])
+            .status();
+
+        {
+            let defaults = preference_defaults_for_suite(Some(&suite));
+            defaults.removePersistentDomainForName(&suite_name);
+            let _ = defaults.synchronize();
+            assert!(!defaults.boolForKey(key));
+
+            defaults.setBool_forKey(true, key);
+            let _ = defaults.synchronize();
+            assert!(defaults.boolForKey(key));
+        }
+        // 新的实例读取同一测试域仍是 true（跨重启语义）
+        {
+            let reopened = preference_defaults_for_suite(Some(&suite));
+            assert!(reopened.boolForKey(key));
+            reopened.removePersistentDomainForName(&suite_name);
+            let _ = reopened.synchronize();
+        }
+        // 通过 defaults 删除测试 suite，再把空 plist 文件删掉，不触碰真实用户偏好
+        let _ = std::process::Command::new("defaults")
+            .args(["delete", &suite])
+            .status();
+        if let Ok(home) = std::env::var("HOME") {
+            let path = format!("{home}/Library/Preferences/{suite}.plist");
+            let _ = std::fs::remove_file(path);
+        }
     }
 
     #[test]

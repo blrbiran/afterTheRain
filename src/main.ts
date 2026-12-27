@@ -4,7 +4,6 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   backgroundLabels,
   buttonLabels,
-  cardHeight,
   languageFromTag,
   poemsByLanguage,
   type Language,
@@ -12,6 +11,7 @@ import {
 } from "./poems/index.ts";
 import { sceneUrl } from "./scenes.ts";
 import {
+  backgroundMode,
   cycleNext,
   cyclePrev,
   drawFive,
@@ -20,6 +20,12 @@ import {
 import "./styles.css";
 
 const card = document.querySelector<HTMLElement>("#card")!;
+
+// 离屏测量容器：克隆卡片后按内容自然高度量高，不影响屏幕上的卡片。
+const measureWrap = document.createElement("div");
+measureWrap.className = "measure-wrap";
+measureWrap.setAttribute("aria-hidden", "true");
+document.body.append(measureWrap);
 
 const sceneImg = document.createElement("img");
 sceneImg.className = "scene-img";
@@ -62,6 +68,7 @@ let language: Language = "zh";
 let pool: readonly Poem[] = [];
 let draw: readonly Poem[] = [];
 let index = 0;
+let defaultBackground = false;
 let showingBackground = false;
 
 function bylineText(poem: Poem): string {
@@ -82,26 +89,24 @@ function displayedTitle(poem: Poem): string {
 }
 
 function renderContent(poem: Poem) {
-  if (showingBackground && poem.background) {
+  const mode = backgroundMode(poem, showingBackground);
+  const verses = document.createElement("div");
+  verses.className = "verses";
+  poem.lines.forEach((line) => {
+    const p = document.createElement("p");
+    p.className = "verse";
+    p.textContent = line;
+    verses.append(p);
+  });
+  const children: HTMLElement[] = [verses];
+  if (mode === "below" && poem.background) {
     const p = document.createElement("p");
     p.className = "background";
     p.textContent = poem.background;
-    contentEl.replaceChildren(p);
-  } else {
-    const verses = document.createElement("div");
-    verses.className = "verses";
-    poem.lines.forEach((line) => {
-      const p = document.createElement("p");
-      p.className = "verse";
-      p.textContent = line;
-      verses.append(p);
-    });
-    contentEl.replaceChildren(verses);
+    children.push(p);
   }
-  aboutButton.setAttribute(
-    "aria-pressed",
-    String(showingBackground && Boolean(poem.background)),
-  );
+  contentEl.replaceChildren(...children);
+  aboutButton.setAttribute("aria-pressed", String(mode === "below"));
 }
 
 function renderPoem() {
@@ -115,27 +120,64 @@ function renderPoem() {
   bylineEl.textContent = bylineText(poem);
   sourceEl.textContent = [poem.source, poem.year].filter(Boolean).join(" · ");
   aboutButton.hidden = !poem.background;
-  showingBackground = false;
+  showingBackground = defaultBackground;
   renderContent(poem);
+}
+
+function measureDesiredHeight(): number {
+  const clone = card.cloneNode(true) as HTMLElement;
+  clone.removeAttribute("id");
+  clone.classList.remove("scrollable");
+  clone.classList.add("card--measure");
+  measureWrap.replaceChildren(clone);
+  const height = clone.getBoundingClientRect().height;
+  measureWrap.replaceChildren();
+  return Math.max(1, Math.ceil(height - 0.01));
+}
+
+async function layoutCard(): Promise<void> {
+  const desired = measureDesiredHeight();
+  let actual = desired;
+  try {
+    const value = await invoke<number>("fit_card_height", {
+      height: desired,
+    });
+    if (typeof value === "number" && Number.isFinite(value)) {
+      actual = value;
+    }
+  } catch {
+    actual = desired;
+  }
+  card.classList.toggle("scrollable", actual + 0.5 < desired);
+}
+
+let layoutQueue: Promise<void> = Promise.resolve();
+
+function requestLayout(): Promise<void> {
+  layoutQueue = layoutQueue.then(layoutCard, layoutCard);
+  return layoutQueue;
 }
 
 function nextPoem() {
   index = cycleNext(index, draw.length);
   renderPoem();
+  void requestLayout();
 }
 
 function previousPoem() {
   index = cyclePrev(index, draw.length);
   renderPoem();
+  void requestLayout();
 }
 
 function toggleBackgroundView() {
   const poem = draw[index];
-  if (!poem) {
+  if (!poem || !poem.background) {
     return;
   }
   showingBackground = toggleBackground(showingBackground, poem);
   renderContent(poem);
+  void requestLayout();
 }
 
 function preloadImage(url: string): Promise<void> {
@@ -162,6 +204,7 @@ async function prepareShow() {
   const urls = [...new Set(draw.map((poem) => sceneUrl(poem.scene)))];
   await Promise.all(urls.map(preloadImage));
   renderPoem();
+  await requestLayout();
   await invoke("card_ready");
 }
 
@@ -169,12 +212,18 @@ async function main() {
   const tag = await invoke<string>("system_language");
   language = languageFromTag(tag);
   pool = poemsByLanguage[language];
-  await invoke("set_card_height", { height: cardHeight(language) });
   nextButton.textContent = buttonLabels[language];
   aboutButton.textContent = backgroundLabels[language];
 
+  try {
+    defaultBackground = Boolean(await invoke<boolean>("show_background_default"));
+  } catch {
+    defaultBackground = false;
+  }
+
   draw = drawFive(pool, null);
   renderPoem();
+  await requestLayout();
 
   aboutButton.addEventListener("click", toggleBackgroundView);
   nextButton.addEventListener("click", nextPoem);
@@ -196,6 +245,14 @@ async function main() {
       }
       event.preventDefault();
       toggleBackgroundView();
+    }
+  });
+
+  await listen<boolean>("background-default-changed", (event) => {
+    defaultBackground = Boolean(event.payload);
+    if (draw.length > 0) {
+      renderPoem();
+      void requestLayout();
     }
   });
 

@@ -4,10 +4,10 @@ import type { Poem, Scene } from "../src/poems/types.ts";
 import {
   backgroundLabels,
   buttonLabels,
-  cardHeight,
   languageFromTag,
 } from "../src/poems/index.ts";
 import {
+  backgroundMode,
   cycleNext,
   cyclePrev,
   drawFive,
@@ -168,6 +168,49 @@ test("有 background 的诗可以切换显示背景，再切换回诗句；没�
   assert.equal(toggleBackground(true, withoutBg), false);
 });
 
+test("背景说明只是诗句的补充：诗句始终可见，背景只显示在诗句下方，不替换诗句", () => {
+  const withBg: Poem = {
+    id: "x",
+    title: "x",
+    author: "a",
+    lines: ["一句"],
+    background: "背景说明",
+    scene: "moon",
+    refs: ["https://example.org"],
+  };
+  const withoutBg: Poem = { ...withBg, id: "y", background: undefined };
+
+  // 背景块显示与否只取决于当前诗的临时开关 showing
+  assert.equal(backgroundMode(withBg, false), "verses");
+  assert.equal(backgroundMode(withBg, true), "below");
+  // 无背景的诗任何情况都只显示诗句
+  assert.equal(backgroundMode(withoutBg, false), "verses");
+  assert.equal(backgroundMode(withoutBg, true), "verses");
+
+  // 临时开关：默认关时点开（诗句下方出现背景），再点收起；默认开时反之
+  let showing = false;
+  showing = toggleBackground(showing, withBg);
+  assert.equal(showing, true);
+  assert.equal(backgroundMode(withBg, showing), "below");
+  showing = toggleBackground(showing, withBg);
+  assert.equal(showing, false);
+  assert.equal(backgroundMode(withBg, showing), "verses");
+
+  // 每首诗进入时初始值取菜单默认值；翻诗/重新抽组/菜单变化重置为 defaultOn
+  for (const defaultOn of [false, true]) {
+    let showing2 = defaultOn;
+    assert.equal(backgroundMode(withBg, showing2), defaultOn ? "below" : "verses");
+    // 临时切换不改变菜单默认值，切到别的诗后恢复默认
+    showing2 = toggleBackground(showing2, withBg);
+    assert.equal(showing2, !defaultOn);
+    showing2 = defaultOn; // 模拟 renderPoem 重置
+    assert.equal(backgroundMode(withBg, showing2), defaultOn ? "below" : "verses");
+    // 无背景的诗开关始终关
+    assert.equal(toggleBackground(false, withoutBg), false);
+    assert.equal(toggleBackground(true, withoutBg), false);
+  }
+});
+
 test("按系统首选语言归类：中文简繁都算中文，日文算日文，其余算英文", () => {
   for (const tag of ["zh-Hans-CN", "zh-Hant-TW", "zh-Hans", "zh-Hant", "zh"]) {
     assert.equal(languageFromTag(tag), "zh", tag);
@@ -189,8 +232,3 @@ test("按钮文字跟着语言走", () => {
   assert.equal(backgroundLabels.en, "About");
 });
 
-test("卡片高度按语言定：中文、日文 460，英文 540", () => {
-  assert.equal(cardHeight("zh"), 460);
-  assert.equal(cardHeight("ja"), 460);
-  assert.equal(cardHeight("en"), 540);
-});
