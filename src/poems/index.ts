@@ -23,7 +23,7 @@ export const backgroundLabels: Record<Language, string> = {
 
 /**
  * 把 Rust `system_language` 的返回值映射到诗词语言。
- * 地区判定已在 Rust 侧按当前 locale 的 countryCode 完成（返回 "zh"/"en"），
+ * 首选语言与手动偏好判定已在 Rust 侧完成（返回 "zh"/"en"），
  * 这里只认 "zh"，其余一律英文。
  */
 export function languageFromTag(tag: string): Language {

@@ -32,7 +32,7 @@ extern "C" {
     fn confstr(name: i32, buf: *mut i8, len: usize) -> usize;
 }
 
-/// 状态栏菜单的界面语言：只由系统首选界面语言决定，与地区、诗词语言手动选择无关。
+/// 状态栏菜单的界面语言：只由系统首选界面语言决定，与诗词语言手动选择无关。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum MenuLanguage {
     Simplified,
@@ -68,7 +68,7 @@ struct MenuLabels {
     pause_auto_show: &'static str,
     show_background_by_default: &'static str,
     poem_language: &'static str,
-    follow_system_region: &'static str,
+    follow_system_language: &'static str,
     poem_language_zh: &'static str,
     poem_language_en: &'static str,
     version_prefix: &'static str,
@@ -81,7 +81,7 @@ fn menu_labels(language: MenuLanguage) -> MenuLabels {
             pause_auto_show: "暂停自动弹出",
             show_background_by_default: "默认显示诗词背景",
             poem_language: "诗词语言",
-            follow_system_region: "跟随系统地区",
+            follow_system_language: "跟随系统语言",
             poem_language_zh: "中文",
             poem_language_en: "English",
             version_prefix: "版本",
@@ -91,7 +91,7 @@ fn menu_labels(language: MenuLanguage) -> MenuLabels {
             pause_auto_show: "暫停自動彈出",
             show_background_by_default: "預設顯示詩詞背景",
             poem_language: "詩詞語言",
-            follow_system_region: "跟隨系統地區",
+            follow_system_language: "跟隨系統語言",
             poem_language_zh: "中文",
             poem_language_en: "English",
             version_prefix: "版本",
@@ -101,7 +101,7 @@ fn menu_labels(language: MenuLanguage) -> MenuLabels {
             pause_auto_show: "Pause Auto Show",
             show_background_by_default: "Show Background by Default",
             poem_language: "Poem Language",
-            follow_system_region: "Follow System Region",
+            follow_system_language: "Follow System Language",
             poem_language_zh: "中文",
             poem_language_en: "English",
             version_prefix: "Version",
@@ -345,25 +345,26 @@ fn show_background_default() -> bool {
     show_background_by_default()
 }
 
-/// 按 macOS 当前地区的 countryCode 选择诗词语言：
-/// CN/HK/TW/MO → 中文，其余地区以及取不到/不明地区 → 英文。
-fn language_for_country_code(country_code: Option<&str>) -> &'static str {
-    match country_code
-        .map(|code| code.trim().to_ascii_uppercase())
+/// 按 macOS 首选语言（仅第一项）选择诗词语言：
+/// 首选语言是中文相关（zh、zh-Hans、zh-Hant、zh-CN/HK/TW/MO/SG、zh-Hans-US 等 zh*）→ 中文；
+/// 否则（en-US、ja-JP、fr-FR 等非中文首选）→ 英文。不按地区，不扫描次选语言。
+fn language_for_preferred_language(preferred_language: Option<&str>) -> &'static str {
+    match preferred_language
+        .map(|tag| tag.trim().to_ascii_lowercase())
         .as_deref()
     {
-        Some("CN") | Some("HK") | Some("TW") | Some("MO") => "zh",
+        Some(tag) if tag.starts_with("zh") => "zh",
         _ => "en",
     }
 }
 
-fn current_country_code() -> Option<String> {
-    NSLocale::currentLocale()
-        .regionCode()
-        .map(|code| code.to_string())
+/// 只取 AppleLanguages 列表第一项判定，次选中文不能覆盖首选英文（单测用）。
+#[cfg(test)]
+fn language_for_preferred_languages(preferred_languages: &[&str]) -> &'static str {
+    language_for_preferred_language(preferred_languages.first().copied())
 }
 
-/// 右键菜单「诗词语言」的手动覆盖选项；缺省/无效值为跟随系统地区（Auto）。
+/// 右键菜单「诗词语言」的手动覆盖选项；缺省/无效值为跟随系统语言（Auto）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum PoemLanguageChoice {
     Auto,
@@ -389,14 +390,14 @@ impl PoemLanguageChoice {
     }
 }
 
-/// 按偏好选项与当前地区解析诗词语言：Auto 走 CN/HK/TW/MO→zh 其余→en；
-/// 手动 Zh/En 覆盖地区。
+/// 按偏好选项与系统首选语言解析诗词语言：Auto 看首选语言（中文相关→zh，其余→en）；
+/// 手动 Zh/En 覆盖系统首选。
 fn resolve_poem_language(
-    country_code: Option<&str>,
+    preferred_language: Option<&str>,
     choice: PoemLanguageChoice,
 ) -> &'static str {
     match choice {
-        PoemLanguageChoice::Auto => language_for_country_code(country_code),
+        PoemLanguageChoice::Auto => language_for_preferred_language(preferred_language),
         PoemLanguageChoice::Zh => "zh",
         PoemLanguageChoice::En => "en",
     }
@@ -434,7 +435,7 @@ fn poem_language_choice_from_menu_id(id: &str) -> Option<PoemLanguageChoice> {
     }
 }
 
-/// 三个菜单项互斥勾选状态：(跟随系统地区, 中文, English)。
+/// 三个菜单项互斥勾选状态：(跟随系统语言, 中文, English)。
 fn poem_language_menu_checks(choice: PoemLanguageChoice) -> (bool, bool, bool) {
     match choice {
         PoemLanguageChoice::Auto => (true, false, false),
@@ -444,10 +445,11 @@ fn poem_language_menu_checks(choice: PoemLanguageChoice) -> (bool, bool, bool) {
 }
 
 fn resolved_poem_language() -> String {
-    resolve_poem_language(current_country_code().as_deref(), poem_language_choice()).to_string()
+    resolve_poem_language(system_preferred_language().as_deref(), poem_language_choice())
+        .to_string()
 }
 
-/// 启动时按「诗词语言」偏好与当前地区返回诗词语言 "zh" 或 "en"。
+/// 启动时按「诗词语言」偏好与系统首选语言返回诗词语言 "zh" 或 "en"。
 #[tauri::command]
 fn system_language() -> String {
     resolved_poem_language()
@@ -847,7 +849,7 @@ fn main() {
             let language_auto = CheckMenuItem::with_id(
                 app,
                 "poem_language_auto",
-                labels.follow_system_region,
+                labels.follow_system_language,
                 true,
                 auto_checked,
                 None::<&str>,
@@ -922,7 +924,7 @@ fn main() {
                         let _ = language_zh_in_menu.set_checked(zh_checked);
                         let _ = language_en_in_menu.set_checked(en_checked);
                         let language = resolve_poem_language(
-                            current_country_code().as_deref(),
+                            system_preferred_language().as_deref(),
                             choice,
                         );
                         let _ = app.emit("language-changed", language);
@@ -1131,7 +1133,7 @@ mod tests {
         assert_eq!(s.pause_auto_show, "暂停自动弹出");
         assert_eq!(s.show_background_by_default, "默认显示诗词背景");
         assert_eq!(s.poem_language, "诗词语言");
-        assert_eq!(s.follow_system_region, "跟随系统地区");
+        assert_eq!(s.follow_system_language, "跟随系统语言");
         assert_eq!(s.poem_language_zh, "中文");
         assert_eq!(s.poem_language_en, "English");
         assert_eq!(
@@ -1144,7 +1146,7 @@ mod tests {
         assert_eq!(t.pause_auto_show, "暫停自動彈出");
         assert_eq!(t.show_background_by_default, "預設顯示詩詞背景");
         assert_eq!(t.poem_language, "詩詞語言");
-        assert_eq!(t.follow_system_region, "跟隨系統地區");
+        assert_eq!(t.follow_system_language, "跟隨系統語言");
         assert_eq!(t.poem_language_zh, "中文");
         assert_eq!(t.poem_language_en, "English");
         assert_eq!(
@@ -1157,7 +1159,7 @@ mod tests {
         assert_eq!(e.pause_auto_show, "Pause Auto Show");
         assert_eq!(e.show_background_by_default, "Show Background by Default");
         assert_eq!(e.poem_language, "Poem Language");
-        assert_eq!(e.follow_system_region, "Follow System Region");
+        assert_eq!(e.follow_system_language, "Follow System Language");
         assert_eq!(e.poem_language_zh, "中文");
         assert_eq!(e.poem_language_en, "English");
         assert_eq!(
@@ -1174,42 +1176,53 @@ mod tests {
     }
 
     #[test]
-    fn 菜单语言只由首选界面语言决定而不受地区和诗词语言影响() {
-        // 简体中文界面 + US 地区：菜单简体中文、自动诗词英文
+    fn 菜单语言只由首选界面语言决定且不受诗词语言手动选择影响() {
+        // 简体中文界面（首选 zh-Hans，地区 US 不参与）：菜单简体中文、自动诗词中文
+        assert_eq!(
+            menu_language_for_preferred_language(Some("zh-Hans")),
+            MenuLanguage::Simplified
+        );
+        assert_eq!(
+            resolve_poem_language(Some("zh-Hans"), PoemLanguageChoice::Auto),
+            "zh"
+        );
+        // 英文界面 / 英文首选（地区 HK 不参与）：菜单英文、自动诗词英文
+        assert_eq!(
+            menu_language_for_preferred_language(Some("en")),
+            MenuLanguage::English
+        );
+        assert_eq!(
+            resolve_poem_language(Some("en"), PoemLanguageChoice::Auto),
+            "en"
+        );
+        // 简体中文界面 + 首选 zh-Hans-US
         assert_eq!(
             menu_language_for_preferred_language(Some("zh-Hans-US")),
             MenuLanguage::Simplified
         );
-        assert_eq!(resolve_poem_language(Some("US"), PoemLanguageChoice::Auto), "en");
-        // 英文界面 + HK 地区：菜单英文、自动诗词中文
-        assert_eq!(
-            menu_language_for_preferred_language(Some("en-US")),
-            MenuLanguage::English
-        );
-        assert_eq!(resolve_poem_language(Some("HK"), PoemLanguageChoice::Auto), "zh");
         // 繁体中文界面
         assert_eq!(
             menu_language_for_preferred_language(Some("zh-Hant-TW")),
             MenuLanguage::Traditional
         );
-        // 手动切诗词语言不改变菜单语言（菜单语言函数不接收地区/诗词偏好）
+        // 手动切诗词语言不改变菜单语言（菜单语言函数不接收诗词偏好）
         let menu_lang_en = menu_language_for_preferred_language(Some("en"));
         assert_eq!(
-            resolve_poem_language(Some("US"), PoemLanguageChoice::Zh),
+            resolve_poem_language(Some("en"), PoemLanguageChoice::Zh),
             "zh"
         );
         assert_eq!(
-            resolve_poem_language(Some("US"), PoemLanguageChoice::En),
+            resolve_poem_language(Some("en"), PoemLanguageChoice::En),
             "en"
         );
         assert_eq!(menu_lang_en, MenuLanguage::English);
-        let menu_lang_zh = menu_language_for_preferred_language(Some("zh-Hans-US"));
+        let menu_lang_zh = menu_language_for_preferred_language(Some("zh-Hans"));
         assert_eq!(
-            resolve_poem_language(Some("HK"), PoemLanguageChoice::En),
+            resolve_poem_language(Some("zh-Hans"), PoemLanguageChoice::En),
             "en"
         );
         assert_eq!(
-            resolve_poem_language(Some("HK"), PoemLanguageChoice::Zh),
+            resolve_poem_language(Some("zh-Hans"), PoemLanguageChoice::Zh),
             "zh"
         );
         assert_eq!(menu_lang_zh, MenuLanguage::Simplified);
@@ -1352,26 +1365,44 @@ mod tests {
         assert_eq!(PoemLanguageChoice::parse(Some("en")), PoemLanguageChoice::En);
         assert_eq!(PoemLanguageChoice::parse(Some("EN")), PoemLanguageChoice::En);
 
-        for code in ["CN", "HK", "TW", "MO"] {
+        // 跟随系统语言（Auto）：只看首选语言第一项，zh* → zh，其余 → en
+        for tag in [
+            "zh",
+            "zh-Hans",
+            "zh-Hant",
+            "zh-CN",
+            "zh-HK",
+            "zh-TW",
+            "zh-MO",
+            "zh-SG",
+            "zh-Hans-US",
+            "ZH-hant-tw",
+        ] {
             assert_eq!(
-                resolve_poem_language(Some(code), PoemLanguageChoice::Auto),
+                resolve_poem_language(Some(tag), PoemLanguageChoice::Auto),
                 "zh",
-                "{code}"
+                "{tag}"
             );
         }
-        for code in ["US", "SG", "JP", "FR"] {
+        for tag in ["en", "en-US", "ja-JP", "fr-FR", "de-DE", "", "   "] {
             assert_eq!(
-                resolve_poem_language(Some(code), PoemLanguageChoice::Auto),
+                resolve_poem_language(Some(tag), PoemLanguageChoice::Auto),
                 "en",
-                "{code}"
+                "{tag}"
             );
         }
         assert_eq!(resolve_poem_language(None, PoemLanguageChoice::Auto), "en");
-        // 手动覆盖优先于地区
-        assert_eq!(resolve_poem_language(Some("US"), PoemLanguageChoice::Zh), "zh");
-        assert_eq!(resolve_poem_language(Some("CN"), PoemLanguageChoice::En), "en");
+        // 手动覆盖系统首选
+        assert_eq!(resolve_poem_language(Some("en-US"), PoemLanguageChoice::Zh), "zh");
+        assert_eq!(resolve_poem_language(Some("zh-Hans"), PoemLanguageChoice::En), "en");
+        assert_eq!(resolve_poem_language(Some("ja-JP"), PoemLanguageChoice::Zh), "zh");
+        assert_eq!(resolve_poem_language(Some("zh-Hant"), PoemLanguageChoice::En), "en");
         assert_eq!(resolve_poem_language(None, PoemLanguageChoice::Zh), "zh");
         assert_eq!(resolve_poem_language(None, PoemLanguageChoice::En), "en");
+        // 次选中文不能覆盖首选英文（只看列表第一项）
+        assert_eq!(language_for_preferred_languages(&["en-US", "zh-Hans-CN"]), "en");
+        assert_eq!(language_for_preferred_languages(&["zh-Hant-TW", "en-US"]), "zh");
+        assert_eq!(language_for_preferred_languages(&[]), "en");
 
         // 三个菜单项互斥：任何选项下只有一个勾选
         for choice in [
@@ -1483,14 +1514,29 @@ mod tests {
     }
 
     #[test]
-    fn 按地区选择诗词语言() {
-        for code in ["CN", "HK", "TW", "MO", "cn", " hk ", "Tw"] {
-            assert_eq!(language_for_country_code(Some(code)), "zh", "{code}");
+    fn 按首选语言选择诗词语言() {
+        for tag in [
+            "zh",
+            "zh-Hans",
+            "zh-Hant",
+            "zh-CN",
+            "zh-HK",
+            "zh-TW",
+            "zh-MO",
+            "zh-SG",
+            "zh-Hans-US",
+            "zh-Hant-TW",
+            " ZH ",
+        ] {
+            assert_eq!(language_for_preferred_language(Some(tag)), "zh", "{tag}");
         }
-        for code in ["US", "SG", "JP", "FR", "GB", "DE", "XX", ""] {
-            assert_eq!(language_for_country_code(Some(code)), "en", "{code}");
+        for tag in ["en", "en-US", "ja-JP", "fr-FR", "de-DE", "ko", ""] {
+            assert_eq!(language_for_preferred_language(Some(tag)), "en", "{tag}");
         }
-        assert_eq!(language_for_country_code(None), "en");
+        assert_eq!(language_for_preferred_language(None), "en");
+        // 首选英文、次选中文：不扫描整个列表，结果为英文
+        assert_eq!(language_for_preferred_languages(&["en-US", "zh-Hans-CN"]), "en");
+        assert_eq!(language_for_preferred_languages(&["ja-JP", "zh-Hans"]), "en");
     }
 
     #[test]
