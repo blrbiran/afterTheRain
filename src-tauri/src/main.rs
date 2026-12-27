@@ -330,6 +330,62 @@ fn visible_frame_for_cursor(mtm: MainThreadMarker) -> Option<ScreenRect> {
     visibles.get(index).copied()
 }
 
+fn visible_frame_for_screen(screen: &NSScreen) -> ScreenRect {
+    let visible = screen.visibleFrame();
+    ScreenRect {
+        x: visible.origin.x,
+        y: visible.origin.y,
+        width: visible.size.width,
+        height: visible.size.height,
+    }
+}
+
+/// 窗口当前所在屏幕的可见区域（卡片已显示时改尺寸/重锚用，不跟随鼠标跳到别的屏）。
+fn visible_frame_for_window(window: &WebviewWindow) -> Option<ScreenRect> {
+    let Ok(ns_window) = window.ns_window() else {
+        return None;
+    };
+    let ns_window = unsafe { &*(ns_window as *const NSWindow) };
+    let screen = ns_window.screen()?;
+    Some(visible_frame_for_screen(&screen))
+}
+
+/// 选择改尺寸时要用的可见区域：窗口已显示时用窗口所在屏，隐藏时用鼠标所在屏。
+fn fit_visible_frame(
+    card_visible: bool,
+    window_screen: Option<ScreenRect>,
+    cursor_screen: Option<ScreenRect>,
+) -> Option<ScreenRect> {
+    if card_visible {
+        window_screen.or(cursor_screen)
+    } else {
+        cursor_screen
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct CardPlacement {
+    height: f64,
+    x: f64,
+    y: f64,
+}
+
+/// 在给定屏幕的可见区域内算出卡片高度与右下角锚点（距右下各 24pt）。
+fn card_placement(desired: f64, window_width: f64, visible: ScreenRect) -> CardPlacement {
+    let height = clamp_card_height(desired, visible.height);
+    let (x, y) = bottom_right_origin(visible, window_width);
+    CardPlacement { height, x, y }
+}
+
+fn move_ns_window(window: &WebviewWindow, x: f64, y: f64) {
+    let Ok(ns_window) = window.ns_window() else {
+        return;
+    };
+    let ns_window = unsafe { &*(ns_window as *const NSWindow) };
+    ns_window.setFrameOrigin(NSPoint::new(x, y));
+}
+
+/// 首次显示（或隐藏时）按鼠标所在屏定位到右下角 24pt。
 fn position_card_bottom_right(window: &WebviewWindow) {
     let Some(mtm) = MainThreadMarker::new() else {
         return;
@@ -337,14 +393,13 @@ fn position_card_bottom_right(window: &WebviewWindow) {
     let Some(visible) = visible_frame_for_cursor(mtm) else {
         return;
     };
-
     let Ok(ns_window) = window.ns_window() else {
         return;
     };
     let ns_window = unsafe { &*(ns_window as *const NSWindow) };
     let frame = ns_window.frame();
     let (x, y) = bottom_right_origin(visible, frame.size.width);
-    ns_window.setFrameOrigin(NSPoint::new(x, y));
+    move_ns_window(window, x, y);
 }
 
 /// 先按窗口当前尺寸定位，再显示并取焦点。
@@ -367,22 +422,36 @@ fn clamp_card_height(desired: f64, visible_height: f64) -> f64 {
     desired.clamp(MIN_CARD_HEIGHT, max_height)
 }
 
-/// 按当前诗卡内容需要的高度设置卡片（宽固定 360 逻辑点），并在鼠标所在屏幕
-/// 可见范围内限制高度；若卡片已显示，改尺寸后重新锚定到右下角 24pt。
+/// 按当前诗卡内容需要的高度设置卡片（宽固定 360 逻辑点）：
+/// - 卡片隐藏（首次显示前）时按鼠标所在屏的可见范围限制高度；
+/// - 卡片已显示时按窗口当前所在屏（选中屏幕）限制高度并重新锚定右下角 24pt，
+///   鼠标移到别的屏时卡片不会跳屏。
 /// 返回实际使用的高度（逻辑点），供前端判断正文是否需要滚动。
 #[tauri::command]
 async fn fit_card_height(app: AppHandle, height: f64) -> Result<f64, String> {
     let (tx, rx) = std::sync::mpsc::channel();
     let handle = app.clone();
     app.run_on_main_thread(move || {
-        let actual = MainThreadMarker::new()
-            .and_then(visible_frame_for_cursor)
-            .map(|visible| clamp_card_height(height, visible.height))
-            .unwrap_or(height.max(MIN_CARD_HEIGHT));
-        if let Some(window) = handle.get_webview_window("card") {
+        let window = handle.get_webview_window("card");
+        let card_visible = window
+            .as_ref()
+            .map(|w| w.is_visible().unwrap_or(false))
+            .unwrap_or(false);
+        let window_screen = window.as_ref().and_then(visible_frame_for_window);
+        let cursor_screen = MainThreadMarker::new().and_then(visible_frame_for_cursor);
+        let visible = fit_visible_frame(card_visible, window_screen, cursor_screen);
+        let placement = visible.map(|screen| card_placement(height, CARD_WIDTH, screen));
+        let actual = placement
+            .map(|placement| placement.height)
+            .unwrap_or_else(|| height.max(MIN_CARD_HEIGHT));
+        if let Some(window) = window {
             let _ = window.set_size(tauri::LogicalSize::new(CARD_WIDTH, actual));
-            if window.is_visible().unwrap_or(false) {
-                position_card_bottom_right(&window);
+            if card_visible {
+                if let Some(placement) = placement {
+                    move_ns_window(&window, placement.x, placement.y);
+                } else {
+                    position_card_bottom_right(&window);
+                }
             }
         }
         let _ = tx.send(actual);
@@ -935,6 +1004,56 @@ mod tests {
             let path = format!("{home}/Library/Preferences/{suite}.plist");
             let _ = std::fs::remove_file(path);
         }
+    }
+
+    #[test]
+    fn 窗口已显示时改尺寸按窗口所在屏限制和重锚而不是鼠标屏() {
+        // 屏 A：卡片当前所在屏（可见 1800x1130）
+        let screen_a = ScreenRect {
+            x: 0.0,
+            y: 0.0,
+            width: 1800.0,
+            height: 1130.0,
+        };
+        // 屏 B：鼠标后来移到的副屏（负坐标，可见高 700）
+        let screen_b = ScreenRect {
+            x: -1200.0,
+            y: -100.0,
+            width: 1200.0,
+            height: 700.0,
+        };
+        // 已显示：鼠标在 B 仍选窗口所在的 A
+        assert_eq!(
+            fit_visible_frame(true, Some(screen_a), Some(screen_b)),
+            Some(screen_a)
+        );
+        // 隐藏→显示：仍按鼠标所在屏 B
+        assert_eq!(
+            fit_visible_frame(false, Some(screen_a), Some(screen_b)),
+            Some(screen_b)
+        );
+        // 已显示但取不到窗口屏时回退鼠标屏
+        assert_eq!(
+            fit_visible_frame(true, None, Some(screen_b)),
+            Some(screen_b)
+        );
+
+        // 在 A 上改尺寸：长内容 1200 clamp 到 1130-48=1082，右下 24pt 锚点在 A
+        let on_a = card_placement(1200.0, 360.0, screen_a);
+        assert_eq!(on_a.height, 1082.0);
+        assert_eq!((on_a.x, on_a.y), (1416.0, 24.0));
+        // 若错误按鼠标所在的 B 计算，会被 clamp 到 652 并移到负坐标副屏 B
+        let on_b = card_placement(1200.0, 360.0, screen_b);
+        assert_eq!(on_b.height, 652.0);
+        assert_eq!((on_b.x, on_b.y), (-384.0, -76.0));
+        // 已显示时实际选择 A 上计算：短内容按自然高度，锚点仍在 A 右下 24pt
+        let placement = card_placement(
+            400.0,
+            360.0,
+            fit_visible_frame(true, Some(screen_a), Some(screen_b)).unwrap(),
+        );
+        assert_eq!(placement.height, 400.0);
+        assert_eq!((placement.x, placement.y), (1416.0, 24.0));
     }
 
     #[test]
