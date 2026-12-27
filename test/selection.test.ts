@@ -7,6 +7,7 @@ import {
   languageFromTag,
 } from "../src/poems/index.ts";
 import {
+  backgroundMode,
   cycleNext,
   cyclePrev,
   drawFive,
@@ -165,6 +166,51 @@ test("有 background 的诗可以切换显示背景，再切换回诗句；没�
   assert.equal(toggleBackground(true, withBg), false);
   assert.equal(toggleBackground(false, withoutBg), false);
   assert.equal(toggleBackground(true, withoutBg), false);
+});
+
+test("默认显示背景：诗句保持可见，背景放在诗句下方；临时收起不影响翻诗后恢复默认", () => {
+  const withBg: Poem = {
+    id: "x",
+    title: "x",
+    author: "a",
+    lines: ["一句"],
+    background: "背景说明",
+    scene: "moon",
+    refs: ["https://example.org"],
+  };
+  const withoutBg: Poem = { ...withBg, id: "y", background: undefined };
+
+  // 默认关闭（v0.4 临时展开）：背景替换诗句
+  assert.equal(backgroundMode(withBg, false, false), "verses");
+  assert.equal(backgroundMode(withBg, false, true), "replace");
+  // 默认开启：诗句 + 下方背景
+  assert.equal(backgroundMode(withBg, true, false), "verses");
+  assert.equal(backgroundMode(withBg, true, true), "below");
+  // 无背景的诗任何组合都只显示诗句
+  for (const defaultOn of [false, true]) {
+    for (const showing of [false, true]) {
+      assert.equal(backgroundMode(withoutBg, defaultOn, showing), "verses");
+    }
+  }
+
+  // 临时开关：默认开启时先收起（不显示背景），再展开回 "below"
+  let showing = true;
+  assert.equal(backgroundMode(withBg, true, showing), "below");
+  showing = toggleBackground(showing, withBg);
+  assert.equal(showing, false);
+  assert.equal(backgroundMode(withBg, true, showing), "verses");
+  showing = toggleBackground(showing, withBg);
+  assert.equal(showing, true);
+  assert.equal(backgroundMode(withBg, true, showing), "below");
+  // 切到别的诗恢复菜单默认值（重置为 defaultOn）
+  const resetShowing = true;
+  assert.equal(backgroundMode(withBg, true, resetShowing), "below");
+  // 默认关闭时同理
+  let showingOff = false;
+  showingOff = toggleBackground(showingOff, withBg);
+  assert.equal(backgroundMode(withBg, false, showingOff), "replace");
+  showingOff = toggleBackground(showingOff, withBg);
+  assert.equal(backgroundMode(withBg, false, showingOff), "verses");
 });
 
 test("按系统首选语言归类：中文简繁都算中文，日文算日文，其余算英文", () => {

@@ -139,3 +139,24 @@ export function toggleBackground(showing: boolean, poem: Poem): boolean {
   }
   return !showing;
 }
+
+/** 卡片内容区的背景显示方式。 */
+export type BackgroundMode = "verses" | "replace" | "below";
+
+/**
+ * 依菜单默认值与当前临时开关决定显示方式：
+ * - "verses"：只显示诗句
+ * - "replace"：默认关闭时临时展开，背景替换诗句（v0.4 行为）
+ * - "below"：默认开启时，诗句保持可见，背景说明放在诗句下方
+ */
+export function backgroundMode(
+  poem: Poem,
+  defaultOn: boolean,
+  showing: boolean,
+): BackgroundMode {
+  if (!poem.background || !showing) {
+    return "verses";
+  }
+  return defaultOn ? "below" : "replace";
+}
+

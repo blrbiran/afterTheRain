@@ -6,7 +6,7 @@ use objc2::{define_class, msg_send, sel, AnyThread, DefinedClass};
 use objc2_app_kit::{NSEvent, NSScreen, NSWindow};
 use objc2_foundation::{
     ns_string, MainThreadMarker, NSDistributedNotificationCenter, NSNotification,
-    NSNotificationSuspensionBehavior, NSObject, NSObjectProtocol, NSPoint, NSUserDefaults,
+    NSNotificationSuspensionBehavior, NSObject, NSObjectProtocol, NSPoint, NSString, NSUserDefaults,
 };
 use tauri::{
     image::Image,
@@ -14,6 +14,45 @@ use tauri::{
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     ActivationPolicy, AppHandle, Emitter, Manager, WebviewWindow,
 };
+
+const DEFAULTS_SUITE_ENV: &str = "GUOYU_DEFAULTS_SUITE";
+
+/// 应用偏好存储：默认 NSUserDefaults 标准域；测试可通过环境变量
+/// GUOYU_DEFAULTS_SUITE 指定独立的 suite 域，避免改动真实用户设置。
+fn preference_defaults_for_suite(suite: Option<&str>) -> Retained<NSUserDefaults> {
+    if let Some(name) = suite {
+        let trimmed = name.trim();
+        if !trimmed.is_empty() {
+            let suite_name = NSString::from_str(trimmed);
+            if let Some(defaults) = NSUserDefaults::initWithSuiteName(NSUserDefaults::alloc(), Some(&suite_name)) {
+                return defaults;
+            }
+        }
+    }
+    NSUserDefaults::standardUserDefaults()
+}
+
+fn preference_defaults() -> Retained<NSUserDefaults> {
+    let suite = std::env::var(DEFAULTS_SUITE_ENV).ok();
+    preference_defaults_for_suite(suite.as_deref())
+}
+
+/// 菜单项「默认显示诗词背景」的持久化偏好（默认为关）。
+fn show_background_by_default() -> bool {
+    preference_defaults().boolForKey(ns_string!("showBackgroundByDefault"))
+}
+
+fn set_show_background_by_default(value: bool) {
+    let defaults = preference_defaults();
+    defaults.setBool_forKey(value, ns_string!("showBackgroundByDefault"));
+    let _ = defaults.synchronize();
+}
+
+/// 前端启动时读取「默认显示诗词背景」偏好。
+#[tauri::command]
+fn show_background_default() -> bool {
+    show_background_by_default()
+}
 
 /// 用户在 macOS 里排第一的首选语言（如 zh-Hans-CN、ja-JP、en-US）。
 #[tauri::command]
@@ -291,11 +330,20 @@ fn main() {
                 false,
                 None::<&str>,
             )?;
+            let default_background = CheckMenuItem::with_id(
+                app,
+                "show_background_by_default",
+                "默认显示诗词背景",
+                true,
+                show_background_by_default(),
+                None::<&str>,
+            )?;
             let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&pause, &quit])?;
+            let menu = Menu::with_items(app, &[&pause, &default_background, &quit])?;
 
             let pause_in_menu = pause.clone();
             let paused_in_menu = Arc::clone(&paused);
+            let default_background_in_menu = default_background.clone();
 
             TrayIconBuilder::with_id("tray")
                 .icon_templated(Image::from_bytes(include_bytes!("../icons/tray.png"))?)
@@ -305,6 +353,10 @@ fn main() {
                     if event.id() == "pause_auto_show" {
                         let checked = pause_in_menu.is_checked().unwrap_or(false);
                         paused_in_menu.store(checked, Ordering::SeqCst);
+                    } else if event.id() == "show_background_by_default" {
+                        let checked = default_background_in_menu.is_checked().unwrap_or(false);
+                        set_show_background_by_default(checked);
+                        let _ = app.emit("background-default-changed", checked);
                     } else if event.id() == "quit" {
                         app.exit(0);
                     }
@@ -327,6 +379,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             system_language,
+            show_background_default,
             fit_card_height,
             frontend_ready,
             card_ready
@@ -457,6 +510,34 @@ mod tests {
         // 很小的可见区域也不会小于最小高度上限
         assert_eq!(clamp_card_height(900.0, 300.0), 252.0);
         assert_eq!(clamp_card_height(100.0, 800.0), 200.0);
+    }
+
+    #[test]
+    fn 背景默认显示偏好按独立测试域读写并可清理() {
+        let suite = format!("guoyu-unit-test-{}", std::process::id());
+        let suite_name = NSString::from_str(&suite);
+        let defaults = preference_defaults_for_suite(Some(&suite));
+        let key = ns_string!("showBackgroundByDefault");
+        defaults.removePersistentDomainForName(&suite_name);
+        let _ = defaults.synchronize();
+        assert!(!defaults.boolForKey(key));
+
+        defaults.setBool_forKey(true, key);
+        let _ = defaults.synchronize();
+        assert!(defaults.boolForKey(key));
+        // 新的实例读取同一测试域仍是 true（跨重启语义）
+        let reopened = preference_defaults_for_suite(Some(&suite));
+        assert!(reopened.boolForKey(key));
+
+        reopened.removePersistentDomainForName(&suite_name);
+        let _ = reopened.synchronize();
+        let cleaned = preference_defaults_for_suite(Some(&suite));
+        assert!(!cleaned.boolForKey(key));
+        // 清理测试 suite 留下的空 plist 文件，不触碰真实用户偏好
+        if let Ok(home) = std::env::var("HOME") {
+            let path = format!("{home}/Library/Preferences/{suite}.plist");
+            let _ = std::fs::remove_file(path);
+        }
     }
 
     #[test]

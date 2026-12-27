@@ -11,6 +11,7 @@ import {
 } from "./poems/index.ts";
 import { sceneUrl } from "./scenes.ts";
 import {
+  backgroundMode,
   cycleNext,
   cyclePrev,
   drawFive,
@@ -67,6 +68,7 @@ let language: Language = "zh";
 let pool: readonly Poem[] = [];
 let draw: readonly Poem[] = [];
 let index = 0;
+let defaultBackground = false;
 let showingBackground = false;
 
 function bylineText(poem: Poem): string {
@@ -87,12 +89,9 @@ function displayedTitle(poem: Poem): string {
 }
 
 function renderContent(poem: Poem) {
-  if (showingBackground && poem.background) {
-    const p = document.createElement("p");
-    p.className = "background";
-    p.textContent = poem.background;
-    contentEl.replaceChildren(p);
-  } else {
+  const mode = backgroundMode(poem, defaultBackground, showingBackground);
+  const children: HTMLElement[] = [];
+  if (mode !== "replace") {
     const verses = document.createElement("div");
     verses.className = "verses";
     poem.lines.forEach((line) => {
@@ -101,12 +100,16 @@ function renderContent(poem: Poem) {
       p.textContent = line;
       verses.append(p);
     });
-    contentEl.replaceChildren(verses);
+    children.push(verses);
   }
-  aboutButton.setAttribute(
-    "aria-pressed",
-    String(showingBackground && Boolean(poem.background)),
-  );
+  if (mode !== "verses" && poem.background) {
+    const p = document.createElement("p");
+    p.className = "background";
+    p.textContent = poem.background;
+    children.push(p);
+  }
+  contentEl.replaceChildren(...children);
+  aboutButton.setAttribute("aria-pressed", String(mode !== "verses"));
 }
 
 function renderPoem() {
@@ -120,7 +123,7 @@ function renderPoem() {
   bylineEl.textContent = bylineText(poem);
   sourceEl.textContent = [poem.source, poem.year].filter(Boolean).join(" · ");
   aboutButton.hidden = !poem.background;
-  showingBackground = false;
+  showingBackground = defaultBackground;
   renderContent(poem);
 }
 
@@ -215,6 +218,12 @@ async function main() {
   nextButton.textContent = buttonLabels[language];
   aboutButton.textContent = backgroundLabels[language];
 
+  try {
+    defaultBackground = Boolean(await invoke<boolean>("show_background_default"));
+  } catch {
+    defaultBackground = false;
+  }
+
   draw = drawFive(pool, null);
   renderPoem();
   await requestLayout();
@@ -239,6 +248,14 @@ async function main() {
       }
       event.preventDefault();
       toggleBackgroundView();
+    }
+  });
+
+  await listen<boolean>("background-default-changed", (event) => {
+    defaultBackground = Boolean(event.payload);
+    if (draw.length > 0) {
+      renderPoem();
+      void requestLayout();
     }
   });
 
