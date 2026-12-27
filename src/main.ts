@@ -89,27 +89,24 @@ function displayedTitle(poem: Poem): string {
 }
 
 function renderContent(poem: Poem) {
-  const mode = backgroundMode(poem, defaultBackground, showingBackground);
-  const children: HTMLElement[] = [];
-  if (mode !== "replace") {
-    const verses = document.createElement("div");
-    verses.className = "verses";
-    poem.lines.forEach((line) => {
-      const p = document.createElement("p");
-      p.className = "verse";
-      p.textContent = line;
-      verses.append(p);
-    });
-    children.push(verses);
-  }
-  if (mode !== "verses" && poem.background) {
+  const mode = backgroundMode(poem, showingBackground);
+  const verses = document.createElement("div");
+  verses.className = "verses";
+  poem.lines.forEach((line) => {
+    const p = document.createElement("p");
+    p.className = "verse";
+    p.textContent = line;
+    verses.append(p);
+  });
+  const children: HTMLElement[] = [verses];
+  if (mode === "below" && poem.background) {
     const p = document.createElement("p");
     p.className = "background";
     p.textContent = poem.background;
     children.push(p);
   }
   contentEl.replaceChildren(...children);
-  aboutButton.setAttribute("aria-pressed", String(mode !== "verses"));
+  aboutButton.setAttribute("aria-pressed", String(mode === "below"));
 }
 
 function renderPoem() {
